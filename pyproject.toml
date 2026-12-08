@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]  # the SPDX string form of license
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nbte-sdk"
+version = "0.1.0"
+description = "SDK for apps on BMW NBT Evo (ID5/ID6) head units: host tools, cluster/HUD helpers, emulator client"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+nbte = "nbte.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["nbte*"]
+
+[tool.setuptools.package-data]
+nbte = ["c/*.h", "c/*.hpp", "c/*.c", "c/*.cpp", "c/*.S", "c/*.sh"]
