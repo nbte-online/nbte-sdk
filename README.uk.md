@@ -24,6 +24,39 @@ python3 -m unittest discover -s tests        # без авто й без ему�
 python3 -m nbte.nav hudsend right 150 m 6wa  # команда для блоку: стрілка на приборці 6WA
 ```
 
+## Мінімальний застосунок
+
+Повний HMI-плагін: рядок «Minimal» у My Vehicle > Apps відкриває екран, кнопка якого рахує натискання.
+[`examples/minimal/src/minimal_app.cpp`](examples/minimal/src/minimal_app.cpp):
+
+```cpp
+#include "nbte_plugin.hpp"
+#include "nbte_apps.hpp"
+
+bool onPress(const bmw::Parcel&) {
+    static unsigned presses;
+    char text[64];
+    snprintf(text, sizeof text, "Pressed %u times", ++presses);
+    nbte::app()->updateModel(31, text);          // raDataModel 31, shown by a label
+    return true;
+}
+
+bool start(bmw::PluginApp* app) {
+    nbte::onAction(app, 21, &onPress);           // raAction 21, sent by the button
+    app->updateModel(31, "Hello from Minimal");
+    return true;
+}
+
+NBTE_OPEN_SCREEN(nbte::app(), 60)                // the Apps list opens the screen: <focusEvent id="60">
+NBTE_PLUGIN("Minimal", &start, 0)
+```
+
+Сам екран описано в [`res/Minimal.xml`](examples/minimal/res/Minimal.xml), поруч
+[`Minimal.manifest`](examples/minimal/res/Minimal.manifest), [`nbtapp.ini`](examples/minimal/res/nbtapp.ini) і
+[`build.sh`](examples/minimal/build.sh). [`nbte/c/nbte_plugin.hpp`](nbte/c/nbte_plugin.hpp) ховає точку входу плагіна
+і дає лог, обробники й таймери. По прикладу на кожну можливість (таймер, своє малювання, …):
+[`examples/`](examples/README.uk.md).
+
 ## Пов'язані репозиторії
 
 | Репозиторій | Навіщо |
@@ -45,6 +78,7 @@ SSH на блоці відкриває власник. Підписи BMW, FSC �
 | `qnx-build.sh` | Функції `qnx_exe OUT SRC…` і `qnx_plugin OUT SONAME SRC…`. Підключається через `source`. |
 | `bmw_pluginapp.hpp` | Оголошення частини RHMI-фреймворку BMW, яку використовують плагіни. Тільки оголошення. |
 | `qnxmini.h`, `crt0.S`, `aeabi.c` | Мінімум libc QNX, стартовий код, арифметичні хелпери. |
+| `nbte_plugin.hpp` | Точка входу плагіна одним макросом (`NBTE_PLUGIN`), плюс лог, обробники дій / екранів, таймери, PNG у image. |
 | `nbte_bus.hpp` | nbus: виклики між нашими модулями. |
 | `nbte_pad.hpp` | Вміст плитки головного меню. |
 | `nbte_draw.h`, `nbte_draw.c` | Власне 2D-малювання + PNG-кодер. Без libc, без float. |
@@ -88,8 +122,10 @@ C++-сторона: `nbte/c/nbte_pad.hpp` (`nbte::PadRow`) — один рядо
 My Vehicle лишається коротким: наші застосунки без природного місця відкриваються з одного списку — застосунку `Apps`.
 Рецепт у шапці `nbte/c/nbte_apps.hpp`: застосунок експортує свій головний екран через `NBTE_OPEN_SCREEN(app, event)`,
 його XML-вхід чіпляється до стокового головного меню (`applicationType="Custom" insertStateID="3"`), тож власного
-рядка немає, а в `nbtapp.ini` стоїть `requires=apps-menu`, і інсталер спершу ставить `Apps`. Виклик —
-`nbte::openApp("Name")`. Приклад і перевірки: [apps-menu](https://github.com/nbte-online/nbte-apps-menu). Перевірено лише в емуляторі,
+рядка немає, а в `nbtapp.ini` стоять `title=...`, `apps_list=yes` і `requires=apps-menu`, і інсталер спершу ставить
+`Apps`. `Apps` сам знаходить встановлені застосунки з `apps_list` (`nbte::listApps`): для нового застосунку в `Apps`
+нічого не змінюється. Інший застосунок може відкрити будь-який через `nbte::openApp("Name")`. Так у списку стоять і
+приклади SDK. Приклад і перевірки: [apps-menu](https://github.com/nbte-online/nbte-apps-menu). Перевірено лише в емуляторі,
 на авто ще ні.
 
 ## nbus — зв'язок між модулями

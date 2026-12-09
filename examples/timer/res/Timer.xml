@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Timer: a row in the Apps list (My Vehicle > Apps) opens screen 20; its label shows model 31. The plugin
+     listens for screen 20 being shown / hidden. Ids shared with src/timer_app.cpp. -->
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="199" entryButtonFocusID="32756" insertStateID="3" text="Timer">
+    <entryButton id="1" action="10" />
+    <actions>
+      <hmiAction id="10" target="20" />
+    </actions>
+    <models>
+      <raDataModel id="31" />
+    </models>
+    <events>
+      <focusEvent id="60" target="20" />   <!-- nbte_open_screen: Apps opens this screen -->
+    </events>
+    <hmiStates>
+      <hmiState id="20" text="Timer">
+        <components>
+          <label id="41" model="31" text="Timer"><properties><property id="2" value="false"/></properties></label>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

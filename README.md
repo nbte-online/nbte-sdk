@@ -25,6 +25,39 @@ python3 -m unittest discover -s tests        # no car, no emulator
 python3 -m nbte.nav hudsend right 150 m 6wa  # command line for the head unit: an arrow on the 6WA cluster
 ```
 
+## Minimal application
+
+A whole HMI plugin: a "Minimal" row in My Vehicle > Apps opens a screen whose button counts presses.
+[`examples/minimal/src/minimal_app.cpp`](examples/minimal/src/minimal_app.cpp):
+
+```cpp
+#include "nbte_plugin.hpp"
+#include "nbte_apps.hpp"
+
+bool onPress(const bmw::Parcel&) {
+    static unsigned presses;
+    char text[64];
+    snprintf(text, sizeof text, "Pressed %u times", ++presses);
+    nbte::app()->updateModel(31, text);          // raDataModel 31, shown by a label
+    return true;
+}
+
+bool start(bmw::PluginApp* app) {
+    nbte::onAction(app, 21, &onPress);           // raAction 21, sent by the button
+    app->updateModel(31, "Hello from Minimal");
+    return true;
+}
+
+NBTE_OPEN_SCREEN(nbte::app(), 60)                // the Apps list opens the screen: <focusEvent id="60">
+NBTE_PLUGIN("Minimal", &start, 0)
+```
+
+The screen itself is described in [`res/Minimal.xml`](examples/minimal/res/Minimal.xml), next to
+[`Minimal.manifest`](examples/minimal/res/Minimal.manifest), [`nbtapp.ini`](examples/minimal/res/nbtapp.ini) and
+[`build.sh`](examples/minimal/build.sh). [`nbte/c/nbte_plugin.hpp`](nbte/c/nbte_plugin.hpp) hides the plugin entry
+point and gives the log, handlers and timers. One example per feature (timer, own drawing, …):
+[`examples/`](examples/README.md).
+
 ## Related repositories
 
 | Repository | Why you want it |
@@ -46,6 +79,7 @@ to a car keeps the rule "backup → write → sha256 read-back → rollback".
 | `qnx-build.sh` | Functions `qnx_exe OUT SRC…` and `qnx_plugin OUT SONAME SRC…`. Use it with `source`. |
 | `bmw_pluginapp.hpp` | Declarations of the part of BMW's RHMI framework that plugins use. Declarations only. |
 | `qnxmini.h`, `crt0.S`, `aeabi.c` | The minimum of QNX libc, start-up code, arithmetic helpers. |
+| `nbte_plugin.hpp` | The plugin entry point in one macro (`NBTE_PLUGIN`), plus log, action / screen handlers, timers, PNG to an image. |
 | `nbte_bus.hpp` | nbus: calls between our modules. |
 | `nbte_pad.hpp` | Content of a main-menu tile. |
 | `nbte_draw.h`, `nbte_draw.c` | Our own 2D drawing + PNG encoder. No libc, no float. |
@@ -90,7 +124,9 @@ widgets are in the file header, the example is [weather](https://github.com/nbte
 My Vehicle stays short: our apps without a natural home are opened from one list, the `Apps` app. The recipe is in
 the header of `nbte/c/nbte_apps.hpp`: the app exports its main screen with `NBTE_OPEN_SCREEN(app, event)`, its XML
 entry hooks to the stock main menu (`applicationType="Custom" insertStateID="3"`) so it has no row of its own, and its
-`nbtapp.ini` says `requires=apps-menu`, so the installer puts `Apps` on first. The caller uses `nbte::openApp("Name")`.
+`nbtapp.ini` says `title=...`, `apps_list=yes` and `requires=apps-menu`, so the installer puts `Apps` on first. `Apps`
+finds the installed apps with `apps_list` itself (`nbte::listApps`): nothing in `Apps` changes for a new app. Another
+caller can open an app with `nbte::openApp("Name")`. The SDK examples are listed this way.
 Example and checks: [apps-menu](https://github.com/nbte-online/nbte-apps-menu). Verified in the emulator only, not yet on a car.
 
 ## nbus: communication between modules

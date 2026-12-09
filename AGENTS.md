@@ -3,6 +3,9 @@
 Read this before changing or using the SDK. People: start with [README.md](README.md); this file is the short,
 rule-first version of it.
 
+Monorepo orientation: the map and the ethical boundary are in [../CLAUDE.md](../CLAUDE.md); the doc router is
+[../docs/README.md](../docs/README.md); decisions and their reasoning are in [../docs/decisions.md](../docs/decisions.md).
+
 ## What this is
 
 SDK for own apps on the BMW NBT Evo head unit (ID5/ID6, QNX 6.5 ARM): HMI plugins with own screens, data on the
