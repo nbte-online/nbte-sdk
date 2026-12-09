@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Image: a row in the Apps list (My Vehicle > Apps) opens screen 20 with an image component (model 51,
+     300 x 200 at x 560, y 120; properties 9 width, 10 height, 20 x, 21 y) and a button (raAction 21). Ids shared with src/image_app.cpp. -->
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="199" entryButtonFocusID="32755" insertStateID="3" text="Image">
+    <entryButton id="1" action="10" />
+    <actions>
+      <hmiAction id="10" target="20" />
+      <raAction id="21" />
+    </actions>
+    <models>
+      <raImageModel id="51" />
+    </models>
+    <events>
+      <focusEvent id="60" target="20" />   <!-- nbte_open_screen: Apps opens this screen -->
+    </events>
+    <hmiStates>
+      <hmiState id="20" text="Image">
+        <components>
+          <button id="42" action="21" text="Next step" />
+          <image id="43" model="51"><properties><property id="9" value="300"/><property id="10" value="200"/><property id="20" value="560"/><property id="21" value="120"/></properties></image>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>
