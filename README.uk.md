@@ -14,7 +14,7 @@ SDK для власних застосунків на BMW NBT Evo (ID6): мал�
 |---|---|---|
 | Python | `nbte/` | Пакет `nbte` (тільки stdlib, Python 3.10+) і команда `nbte`. |
 | C/C++ | `nbte/c/` | Заголовки, стартовий код, мінімальна libc і `qnx-build.sh`: збірка під QNX 6.5 ARM звичайними clang + lld, без QNX SDP. Їде всередині pip-пакета. |
-| Нативні утиліти | `native/` | `qfetch` — передати файл у блок по TCP, коли немає SSH/SFTP. |
+| Нативні утиліти | `native/` | `qfetch` — передати файл у блок по TCP, коли немає SSH/SFTP. `hudsend` — повідомлення HUDTerminal (приборка / HUD) по MOST з блока; його везуть HudTach і PlayNav. |
 | Тести | `tests/` | Host-тести, авто й емулятор не потрібні. |
 
 ```bash
@@ -64,7 +64,7 @@ NBTE_PLUGIN("Minimal", &start, 0)
 | [nbte-devtools](https://github.com/nbte-online/nbte-devtools) | **Рекомендуємо поставити поруч із SDK.** Симулятор плиток (малює плитку головного меню на ПК приблизно за секунду), читач специфікацій стокових віджетів, `hmictl` (перезавантажити один плагін у живому HMI) і `otftrace` (трасування HMI), керування HMI і пошук падінь в емуляторі. |
 | [nbte-emulator](https://github.com/nbte-online/nbte-emulator) | Запускає HMI NBT Evo в QEMU, щоб тестувати апку без авто. Працює з теки `psdzdata` встановленого E-Sys / ISTA або з дампа прошивки власного блоку (ні те, ні інше не входить у репозиторій). `nbte.emu` (нижче) — його клієнт. |
 | [nbte-installer](https://github.com/nbte-online/nbte-installer) | App Installer для власників авто: ставить апки по SSH з бекапом, перевіркою sha256 і відкатом. |
-| Репозиторії апок | Робочі приклади всього, що нижче, по репозиторію на апку: [apps-menu](https://github.com/nbte-online/nbte-apps-menu), [deck](https://github.com/nbte-online/nbte-deck), [heroswap](https://github.com/nbte-online/nbte-heroswap), [hudsend](https://github.com/nbte-online/nbte-hudsend), [netlink](https://github.com/nbte-online/nbte-netlink), [playnav](https://github.com/nbte-online/nbte-playnav), [rcbridge](https://github.com/nbte-online/nbte-rcbridge), [rcdash](https://github.com/nbte-online/nbte-rcdash), [uilab](https://github.com/nbte-online/nbte-uilab), [weather](https://github.com/nbte-online/nbte-weather). |
+| Репозиторії апок | Робочі приклади всього, що нижче, по репозиторію на апку: [apps-menu](https://github.com/nbte-online/nbte-apps-menu), [deck](https://github.com/nbte-online/nbte-deck), [heroswap](https://github.com/nbte-online/nbte-heroswap), [hudtach](https://github.com/nbte-online/nbte-hudtach), [netlink](https://github.com/nbte-online/nbte-netlink), [playnav](https://github.com/nbte-online/nbte-playnav), [rcbridge](https://github.com/nbte-online/nbte-rcbridge), [rcdash](https://github.com/nbte-online/nbte-rcdash), [uilab](https://github.com/nbte-online/nbte-uilab), [weather](https://github.com/nbte-online/nbte-weather). |
 
 Кожен репозиторій апки містить копію цього SDK у `vendor/nbte`, тож збирається сам по собі.
 
@@ -96,7 +96,7 @@ SSH на блоці відкриває власник. Підписи BMW, FSC �
 | **Свій UI в iDrive** (стоковими віджетами і своїм малюванням) | HMI-плагіни: рядок у My Vehicle / ConnectedDrive, свої екрани | `nbte/c` (`bmw_pluginapp.hpp`, `qnx-build.sh`), [heroswap](https://github.com/nbte-online/nbte-heroswap), [netlink](https://github.com/nbte-online/nbte-netlink), [deck](https://github.com/nbte-online/nbte-deck), [weather](https://github.com/nbte-online/nbte-weather) |
 | **Дані авто** | 6WB PDU-слоти (годинник, одометр, температура, передача), 236 вхідних повідомлень приборки, GPS-позиція з HU, OBD через шлюз (тільки читання) | [rcbridge](https://github.com/nbte-online/nbte-rcbridge) (OBD через шлюз), [rcdash](https://github.com/nbte-online/nbte-rcdash) (дані RaceChrono на плитці), [weather](https://github.com/nbte-online/nbte-weather) (GPS-позиція з HU) |
 | **Інтернет** | en5 (ASIX USB-Ethernet), BT PAN з телефону (PANU), перевірка мережі в NetLink | [netlink](https://github.com/nbte-online/nbte-netlink) |
-| **Приборка і HUD** | Свої підказки навігації (стрілка + відстань) на 6WB, HUD 6WB і 6WA; малює сама прошивка приборки через MOST HUDTerminal | `nbte.hudterm`, `nbte.nav`, [hudsend](https://github.com/nbte-online/nbte-hudsend), [playnav](https://github.com/nbte-online/nbte-playnav) |
+| **Приборка і HUD** | Свої підказки навігації (стрілка + відстань) на 6WB, HUD 6WB і 6WA; малює сама прошивка приборки через MOST HUDTerminal | `nbte.hudterm`, `nbte.nav`, [hudsend](native/hudsend), [playnav](https://github.com/nbte-online/nbte-playnav) |
 
 ## Пакет `nbte`
 
@@ -105,7 +105,7 @@ SSH на блоці відкриває власник. Підписи BMW, FSC �
 | Модуль | Що робить |
 |---|---|
 | `nbte.iap2` | iAP2 route guidance (CarPlay): розбір потоку телефона у підказки для `nbte.nav`; синтетична поїздка для тестів; C-двійник у [playnav](https://github.com/nbte-online/nbte-playnav), таблиці для нього — `python3 -m nbte.nav c-header` |
-| `nbte.hudterm` | Протокол HUDTerminal (FBlock 0x82): інстанси, коди операцій і функцій, формат аргументів [hudsend](https://github.com/nbte-online/nbte-hudsend) (`INST:FKT[:OP]:HEX`) |
+| `nbte.hudterm` | Протокол HUDTerminal (FBlock 0x82): інстанси, коди операцій і функцій, формат аргументів [hudsend](native/hudsend) (`INST:FKT[:OP]:HEX`) |
 | `nbte.kilist` | Список на приборці 6WB всередині тахометра (MOST FBlock 0xCA KIList): `window` (3 рядки + курсор), `title` (два рядки тексту), `off`; перевірено в емуляторі; [playnav](https://github.com/nbte-online/nbte-playnav) показує там свій медіасписок |
 | `nbte.nav` | Підказки навігації: стрілки, профілі 6WB / 6WB-HUD / 6WA, послідовності show/hide. CLI: `dump`, `hudsend`, `hudsend-hide` |
 | `nbte.png` | Мінімальний PNG-енкодер і crop, тільки stdlib |
@@ -165,7 +165,7 @@ python3 -m nbte.bus call 50055 echo '{"x":1}'
 `default` → без `SOCK`). Без NetLink Weather у мережу не ходить і показує «No internet (NetLink)». Інсталер для `requires=internet` ставить
 NetLink як залежність і окремо показує «потрібно на місці: інтернет у блоці».
 
-На блоці повідомлення відправляє [hudsend](https://github.com/nbte-online/nbte-hudsend). Це DSI-клієнт `DSYSMOSTServer`, він сам чекає на ResultAck
+На блоці повідомлення відправляє [hudsend](native/hudsend). Це DSI-клієнт `DSYSMOSTServer`, він сам чекає на ResultAck
 і повертає код виходу 0 / 1 / 2 / 3.
 
 ```bash
@@ -202,7 +202,7 @@ python3 -m nbte.nav hudsend-hide 6wa           # -> hudsend 0:204:000100
 
 ```bash
 python3 -m nbte.emu.guest enable
-python3 -m nbte.emu.guest upload ../nbte-hudsend/build/hudsend /dev/shmem/hudsend   # збирає nbte-hudsend/build.sh
+python3 -m nbte.emu.guest upload native/hudsend/build/hudsend /dev/shmem/hudsend   # збирає native/hudsend/build.sh
 python3 -m nbte.emu.guest run "/dev/shmem/$(python3 -m nbte.nav hudsend right 150 m both)"
 python3 -m nbte.emu.frames nav nav.png
 ```

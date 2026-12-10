@@ -15,7 +15,7 @@ One package, two languages:
 |---|---|---|
 | Python | `nbte/` | The `nbte` package (stdlib only, Python 3.10+) and the `nbte` command. |
 | C/C++ | `nbte/c/` | Headers, start-up code, a minimal libc and `qnx-build.sh`: builds for QNX 6.5 ARM with plain clang + lld, no QNX SDP. Shipped inside the pip package. |
-| Native tools | `native/` | `qfetch`: send one file to the head unit over TCP when there is no SSH/SFTP. |
+| Native tools | `native/` | `qfetch`: send one file to the head unit over TCP when there is no SSH/SFTP. `hudsend`: send HUDTerminal messages (cluster / HUD) over MOST from the head unit; HudTach and PlayNav ship it. |
 | Tests | `tests/` | Host tests; no car and no emulator needed. |
 
 ```bash
@@ -65,7 +65,7 @@ point and gives the log, handlers and timers. One example per feature (timer, ow
 | [nbte-devtools](https://github.com/nbte-online/nbte-devtools) | **Recommended next to the SDK.** Tile simulator (draws a main-menu tile on the PC in about a second), the stock widget spec reader, `hmictl` (reload one plugin in the live HMI) and `otftrace` (HMI tracing), HMI driving and crash hunting in the emulator. |
 | [nbte-emulator](https://github.com/nbte-online/nbte-emulator) | Runs the NBT Evo HMI in QEMU, so an app can be tested without a car. Works from the `psdzdata` folder of an E-Sys / ISTA installation or from your own unit's firmware dump (neither is included). `nbte.emu` (below) is its client. |
 | [nbte-installer](https://github.com/nbte-online/nbte-installer) | App Installer for car owners: installs apps over SSH with backup, sha256 check and rollback. |
-| App repositories | Working examples of everything below, one repository per app: [apps-menu](https://github.com/nbte-online/nbte-apps-menu), [deck](https://github.com/nbte-online/nbte-deck), [heroswap](https://github.com/nbte-online/nbte-heroswap), [hudsend](https://github.com/nbte-online/nbte-hudsend), [netlink](https://github.com/nbte-online/nbte-netlink), [playnav](https://github.com/nbte-online/nbte-playnav), [rcbridge](https://github.com/nbte-online/nbte-rcbridge), [rcdash](https://github.com/nbte-online/nbte-rcdash), [uilab](https://github.com/nbte-online/nbte-uilab), [weather](https://github.com/nbte-online/nbte-weather). |
+| App repositories | Working examples of everything below, one repository per app: [apps-menu](https://github.com/nbte-online/nbte-apps-menu), [deck](https://github.com/nbte-online/nbte-deck), [heroswap](https://github.com/nbte-online/nbte-heroswap), [hudtach](https://github.com/nbte-online/nbte-hudtach), [netlink](https://github.com/nbte-online/nbte-netlink), [playnav](https://github.com/nbte-online/nbte-playnav), [rcbridge](https://github.com/nbte-online/nbte-rcbridge), [rcdash](https://github.com/nbte-online/nbte-rcdash), [uilab](https://github.com/nbte-online/nbte-uilab), [weather](https://github.com/nbte-online/nbte-weather). |
 
 Every app repository carries a copy of this SDK in `vendor/nbte`, so it builds on its own.
 
@@ -97,7 +97,7 @@ The toolchain (clang, lld) is looked up in `nbte/c/.toolchain` or through `QNX_L
 | **Own UI in iDrive** (stock widgets and own drawing) | HMI plugins: an entry in My Vehicle / ConnectedDrive, own screens | `nbte/c` (`bmw_pluginapp.hpp`, `qnx-build.sh`), [heroswap](https://github.com/nbte-online/nbte-heroswap), [netlink](https://github.com/nbte-online/nbte-netlink), [deck](https://github.com/nbte-online/nbte-deck), [weather](https://github.com/nbte-online/nbte-weather) |
 | **Vehicle data** | 6WB PDU slots (clock, odometer, temperature, gear), 236 incoming cluster messages, GPS position from the head unit, OBD through the gateway (read-only) | [rcbridge](https://github.com/nbte-online/nbte-rcbridge) (OBD through the gateway), [rcdash](https://github.com/nbte-online/nbte-rcdash) (RaceChrono data on a tile), [weather](https://github.com/nbte-online/nbte-weather) (GPS position of the head unit) |
 | **Internet** | en5 (ASIX USB Ethernet), BT PAN from a phone (PANU), network check in NetLink | [netlink](https://github.com/nbte-online/nbte-netlink) |
-| **Cluster and HUD** | Own navigation hints (arrow + distance) on the 6WB cluster, the 6WB HUD and the 6WA; the cluster firmware draws them itself through MOST HUDTerminal | `nbte.hudterm`, `nbte.nav`, [hudsend](https://github.com/nbte-online/nbte-hudsend), [playnav](https://github.com/nbte-online/nbte-playnav) |
+| **Cluster and HUD** | Own navigation hints (arrow + distance) on the 6WB cluster, the 6WB HUD and the 6WA; the cluster firmware draws them itself through MOST HUDTerminal | `nbte.hudterm`, `nbte.nav`, [hudsend](native/hudsend), [playnav](https://github.com/nbte-online/nbte-playnav) |
 
 ## The `nbte` package
 
@@ -106,7 +106,7 @@ The modules for the car are pure logic with no I/O. They work both on a PC and i
 | Module | What it does |
 |---|---|
 | `nbte.iap2` | iAP2 route guidance (CarPlay): turns the phone's stream into hints for `nbte.nav`; a synthetic drive for tests; its C twin is in [playnav](https://github.com/nbte-online/nbte-playnav), tables for it come from `python3 -m nbte.nav c-header` |
-| `nbte.hudterm` | The HUDTerminal protocol (FBlock 0x82): instances, operation and function codes, the argument format of [hudsend](https://github.com/nbte-online/nbte-hudsend) (`INST:FKT[:OP]:HEX`) |
+| `nbte.hudterm` | The HUDTerminal protocol (FBlock 0x82): instances, operation and function codes, the argument format of [hudsend](native/hudsend) (`INST:FKT[:OP]:HEX`) |
 | `nbte.kilist` | A list on the 6WB cluster inside the rev counter (MOST FBlock 0xCA KIList): `window` (3 rows + cursor), `title` (two lines of text), `off`; verified in the emulator; [playnav](https://github.com/nbte-online/nbte-playnav) shows its media list there |
 | `nbte.nav` | Navigation hints: arrows, profiles 6WB / 6WB-HUD / 6WA, show/hide sequences. CLI: `dump`, `hudsend`, `hudsend-hide` |
 | `nbte.png` | A minimal PNG encoder and crop, stdlib only |
@@ -167,7 +167,7 @@ publishes `{"online","stack","dns","local_ip","public_ip","ts"}`. Weather takes 
 "No internet (NetLink)". For `requires=internet` the installer installs NetLink as a dependency and separately shows
 "needed on site: internet in the head unit".
 
-On the head unit the message is sent by [hudsend](https://github.com/nbte-online/nbte-hudsend). It is a DSI client of `DSYSMOSTServer`; it
+On the head unit the message is sent by [hudsend](native/hudsend). It is a DSI client of `DSYSMOSTServer`; it
 waits for the ResultAck itself and returns exit code 0 / 1 / 2 / 3.
 
 ```bash
@@ -203,7 +203,7 @@ The full cycle of a hint in the emulator, from the head unit to the cluster:
 
 ```bash
 python3 -m nbte.emu.guest enable
-python3 -m nbte.emu.guest upload ../nbte-hudsend/build/hudsend /dev/shmem/hudsend   # built by nbte-hudsend/build.sh
+python3 -m nbte.emu.guest upload native/hudsend/build/hudsend /dev/shmem/hudsend   # built by native/hudsend/build.sh
 python3 -m nbte.emu.guest run "/dev/shmem/$(python3 -m nbte.nav hudsend right 150 m both)"
 python3 -m nbte.emu.frames nav nav.png
 ```
