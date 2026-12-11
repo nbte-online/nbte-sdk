@@ -55,7 +55,7 @@ class SixWaTests(unittest.TestCase):
     def test_polygons_inside_glyph_box(self):
         for arrow in nav.ARROWS:
             for x, y in polygon_points(nav.show_messages(arrow, "1", "m", "6wa")[3][2]):
-                self.assertTrue(70 <= x <= 170 and 20 <= y <= 120, (arrow, x, y))
+                self.assertTrue(20 <= x <= 120 and -10 <= y <= 90, (arrow, x, y))  # car-tested box
 
     def test_only_6wb_profiles_are_emulated(self):
         self.assertEqual({name for name, p in nav.PROFILES.items() if p.emulated}, {"6wb", "6wb-hud"})

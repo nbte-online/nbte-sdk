@@ -70,6 +70,7 @@ struct batch {
 static struct batch g_batches[3];
 static int g_back = 1, g_middle = 0, g_front = 2;
 static int g_streaming;               /* hs_stream_run is the caller */
+static int g_no_wait;                 /* hs_no_wait: send the next message without waiting for the reply */
 static int g_stop;                    /* atomic: end of input; honoured once no batch is waiting */
 static int g_live;                    /* atomic: the loop's channel exists, wake-ups can be posted */
 
@@ -105,6 +106,11 @@ void hs_transmission(uint32_t type, int fixed)
 {
     g_tx.type = type;
     g_tx.fixed = fixed;
+}
+
+void hs_no_wait(int on)
+{
+    g_no_wait = on;
 }
 
 uint32_t hs_transmission_in_use(void)
@@ -349,7 +355,7 @@ static void send_next(void)
           key->device);
     if (!send_request(stream, REQ_PROCESS_MESSAGE, g.dsi->CreateId())) {
         g.failed++;
-    } else if (!g_role.host) {
+    } else if (!g_role.host && !g_no_wait) {
         if (g_streaming)
             alarm(STREAM_REPLY_SECONDS);
         return;

@@ -84,6 +84,8 @@ SSH на блоці відкриває власник. Підписи BMW, FSC �
 | `nbte_draw.h`, `nbte_draw.c` | Власне 2D-малювання + PNG-кодер. Без libc, без float. |
 | `nbte_dev.hpp` | Гачки для огляду екранів з хоста (тільки емулятор). |
 | `nbte_apps.hpp` | Один наш застосунок відкриває екран іншого (список «Apps»). |
+| `nbte_gps.h`, `nbte_gps_cds.hpp` | GPS-позиція авто в RAM (`/dev/shmem/nbte/gps`): один плагін публікує, читає будь-який застосунок (з містом із карти). |
+| `nbte_drive.h`, `nbte_drive_cds.hpp` | Режим руху (COMFORT / SPORT / ECO PRO) у RAM (`/dev/shmem/nbte/drive`), той самий підхід. |
 | `header_probe.cpp` | Плагін-проба, що торкається кожного оголошення заголовка; його збирає `python3 -m nbte.check_symbols`. |
 
 `python3 -m nbte.check_symbols [PLUGIN…]` перевіряє, що кожен символ, який імпортує плагін, є в бібліотеках прошивки.
