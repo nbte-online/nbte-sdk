@@ -85,6 +85,8 @@ to a car keeps the rule "backup → write → sha256 read-back → rollback".
 | `nbte_draw.h`, `nbte_draw.c` | Our own 2D drawing + PNG encoder. No libc, no float. |
 | `nbte_dev.hpp` | Hooks for reviewing screens from the host (emulator only). |
 | `nbte_apps.hpp` | One of our apps opens the screen of another (the "Apps" list). |
+| `nbte_gps.h`, `nbte_gps_cds.hpp` | The car's GPS position in RAM (`/dev/shmem/nbte/gps`): one plugin publishes, any app reads (with the map's town). |
+| `nbte_drive.h`, `nbte_drive_cds.hpp` | The driving mode (COMFORT / SPORT / ECO PRO) in RAM (`/dev/shmem/nbte/drive`), same pattern. |
 | `header_probe.cpp` | A probe plugin that touches every declaration of the header; `python3 -m nbte.check_symbols` builds it. |
 
 `python3 -m nbte.check_symbols [PLUGIN…]` checks that every symbol a plugin imports exists in the firmware libraries.
@@ -183,7 +185,7 @@ single-step. We never write registers or call functions in the guest. The module
 | Module | CLI | What it does |
 |---|---|---|
 | `nbte.emu.runs` | `python3 -m nbte.emu.runs` | Live run directories of the head unit and the 6WB, URLs of kombi-sim and idrive-web |
-| `nbte.emu.frames` | `cluster\|hud\|hmi\|nav [OUT.png]` | A display frame from idrive-web as PNG (`nav` = centre of the cluster) |
+| `nbte.emu.frames` | `cluster\|hud\|hmi\|nav [OUT.png]`, `6wb cluster\|hud [OUT.png]` | A display frame from idrive-web as PNG (`nav` = centre of the cluster); `6wb` takes it straight from the 6WB's QEMU. Cluster and HUD are what the real 6WB firmware draws, so HUD apps are checked as on the car (kombi-sim's `/hud` page is only a drawing) |
 | `nbte.emu.guest` | `enable`, `run CMD`, `upload LOCAL REMOTE` | Head-unit shell: inetd through the serial shell + hostfwd 2222, then ssh |
 | `nbte.emu.gdb` | `break TIMEOUT ADDR...`, `trace SECONDS ADDR...` | Read-only gdbstub of the live 6WB through QMP |
 | `nbte.emu.qmp` | (library) | One QMP or human monitor command to a running QEMU; every tool uses it |
