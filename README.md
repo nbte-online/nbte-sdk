@@ -83,6 +83,8 @@ to a car keeps the rule "backup → write → sha256 read-back → rollback".
 | `nbte_bus.hpp` | nbus: calls between our modules. |
 | `nbte_pad.hpp` | Content of a main-menu tile. |
 | `nbte_draw.h`, `nbte_draw.c` | Our own 2D drawing + PNG encoder. No libc, no float. |
+| `nbte_ttf.h`, `nbte_ttf.c` | TrueType text on an `NbteCanvas`: integer rasterizer, glyph cache. The font is read from the unit at run time, never shipped. |
+| `nbte_screen.h`, `nbte_screen.c` | Own full-screen window over the HMI (UI level 3): every custom interface draws through it. QNX only. |
 | `nbte_dev.hpp` | Hooks for reviewing screens from the host (emulator only). |
 | `nbte_apps.hpp` | One of our apps opens the screen of another (the "Apps" list). |
 | `nbte_gps.h`, `nbte_gps_cds.hpp` | The car's GPS position in RAM (`/dev/shmem/nbte/gps`): one plugin publishes, any app reads (with the map's town). |
