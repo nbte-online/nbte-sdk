@@ -82,6 +82,7 @@ to a car keeps the rule "backup → write → sha256 read-back → rollback".
 | `nbte_plugin.hpp` | The plugin entry point in one macro (`NBTE_PLUGIN`), plus log, action / screen handlers, timers, PNG to an image. |
 | `nbte_bus.hpp` | nbus: calls between our modules. |
 | `nbte_pad.hpp` | Content of a main-menu tile. |
+| `nbte_tilestate.hpp` | Which home tile draws the plugin pads (runtime patch of the running HMI). |
 | `nbte_draw.h`, `nbte_draw.c` | Our own 2D drawing + PNG encoder. No libc, no float. |
 | `nbte_ttf.h`, `nbte_ttf.c` | TrueType text on an `NbteCanvas`: integer rasterizer, glyph cache. The font is read from the unit at run time, never shipped. |
 | `nbte_screen.h`, `nbte_screen.c` | Own full-screen window over the HMI (UI level 3): every custom interface draws through it. QNX only. |
