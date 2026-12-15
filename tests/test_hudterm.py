@@ -1,3 +1,4 @@
+"""Host tests of nbte.hudterm: MOST HUDTerminal messages for the cluster and HUD."""
 import unittest
 
 from nbte import hudterm

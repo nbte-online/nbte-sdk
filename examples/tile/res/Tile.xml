@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tile: a main-menu tile ("pad") drawn by the stock Notifications widget, plus a screen it opens.
+     Pad 960 binds model 96 (one table row, the columns are the widget's param names, nbte/c/nbte_pad.hpp), its row
+     label in Options > Contents of main menu (textModel 97, TextDB id 1) and the row's preview (iconModel 98).
+     A touch on the tile runs action 10 and opens screen 20; the Apps list opens it through focusEvent 60.
+     TextDB / ImageDB ids come from res/make_db.py. Ids shared with src/tile_app.cpp. -->
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="199" entryButtonFocusID="32752" insertStateID="3" text="Tile">
+    <entryButton id="1" action="10" />
+    <actions>
+      <hmiAction id="10" target="20" />
+    </actions>
+    <models>
+      <raDataModel id="31" />
+      <raListModel id="96" modelType="CustomMapping">
+        <columns>
+          <column key="Notification_Icon" targetType="Asset" />
+          <column key="Notification_Text" targetType="String" defaultValue="2" />
+          <column key="NoMessageVisible" targetType="Boolean" />
+          <column key="NoMessage_Text" targetType="String" defaultValue="2" />
+        </columns>
+      </raListModel>
+      <textIdModel id="97" textId="1" />
+      <imageIdModel id="98" imageId="57101" />
+    </models>
+    <events>
+      <focusEvent id="60" target="20" />   <!-- nbte_open_screen: Apps opens this screen -->
+    </events>
+    <hmiStates>
+      <hmiState id="20" text="Tile">
+        <components>
+          <label id="41" model="31" text="Tile"><properties><property id="2" value="false"/></properties></label>
+        </components>
+      </hmiState>
+    </hmiStates>
+    <hmiViews>
+      <pad id="960" applicationType="OnlineServices" layoutType="LT_Table_ID6L_Pad_RHMI" widgetName="LT_Table_ID6L_Not_Pad" action="10" model="96" textModel="97" iconModel="98" weight="8"><properties><property id="55" value="08cdd26e-c6f4-4e3e-ad3a-06288b8cd3b6"/></properties></pad>
+    </hmiViews>
+  </pluginApp>
+</pluginApps>

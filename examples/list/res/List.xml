@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="199" entryButtonFocusID="32760" insertStateID="3" text="List">
+    <entryButton id="201" action="210" />
+    <actions>
+      <hmiAction id="210" target="220" />
+      <raAction id="211" />
+      <raAction id="212" />
+      <raAction id="213" />
+    </actions>
+    <models>
+      <raListModel id="231" />
+      <raDataModel id="232" />
+      <raGaugeModel id="233" increment="1" max="100" min="0" value="50" />
+      <raDataModel id="234" />
+    </models>
+    <events>
+      <focusEvent id="260" target="220" />
+    </events>
+    <hmiStates>
+      <hmiState id="220" text="List">
+        <components>
+          <label id="241" model="232" text="Pick an item">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+          <gauge id="242" action="212" changeAction="213" model="233" text="Slider" />
+          <label id="243" model="234" text="Slider: 50">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+          <list id="245" model="231" action="211" />
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

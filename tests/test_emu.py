@@ -1,3 +1,4 @@
+"""Host tests of the emulator client (nbte.emu): guest shell, frames, menus, without a running emulator."""
 import os
 import socket
 import tempfile

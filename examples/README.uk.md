@@ -9,10 +9,26 @@ English: [README.md](README.md)
 
 | Приклад | Що показує | Файли |
 |---|---|---|
-| [minimal](minimal) | Рядок у My Vehicle > Apps, екран з текстом і кнопкою; натискання доходить до застосунку, застосунок міняє текст | [minimal_app.cpp](minimal/src/minimal_app.cpp), [Minimal.xml](minimal/res/Minimal.xml) |
-| [timer](timer) | Відкладена робота в потоці застосунку (`nbte::Timer`), екран показано / сховано (`nbte::onScreen`): лічильник, що йде лише поки екран відкритий | [timer_app.cpp](timer/src/timer_app.cpp), [Timer.xml](timer/res/Timer.xml) |
-| [image](image) | Своє малювання в HMI: прилад, намальований `nbte_draw`, закодований у PNG і показаний у компоненті image | [image_app.cpp](image/src/image_app.cpp), [Image.xml](image/res/Image.xml) |
-| [hello](hello) | Нативна програма QNX (без HMI): форма демона-помічника застосунку | [hello.c](hello/hello.c) |
+| [minimal](minimal/README.uk.md) | Рядок у My Vehicle > Apps, екран з текстом і кнопкою; натискання доходить до застосунку, застосунок міняє текст | [minimal_app.cpp](minimal/src/minimal_app.cpp), [Minimal.xml](minimal/res/Minimal.xml) |
+| [timer](timer/README.uk.md) | Відкладена робота в потоці застосунку (`nbte::Timer`), екран показано / сховано (`nbte::onScreen`): лічильник, що йде лише поки екран відкритий | [timer_app.cpp](timer/src/timer_app.cpp), [Timer.xml](timer/res/Timer.xml) |
+| [attention](attention) | Лічильник дій, що потребують уваги в Apps | [C++][att-src], [XML][att-xml] |
+| [cardata](cardata) | Режим руху, швидкість, курс і стан GPS | [C++][car-src], [XML][car-xml] |
+| [list](list/README.uk.md) | Список, який апка заповнює під час роботи, натиснутий рядок доходить до апки, слайдер (gauge), значення якого апка читає | [C++][list-src], [XML][list-xml] |
+| [image](image/README.uk.md) | Своє малювання в HMI: прилад, намальований `nbte_draw`, закодований у PNG і показаний у компоненті image | [image_app.cpp](image/src/image_app.cpp), [Image.xml](image/res/Image.xml) |
+| [bus](bus) | Кнопка HMI викликає метод демона через nbus. Таймер читає лічильник | [Bus][bus-app], [busd][bus-src] |
+| [hud](hud/README.uk.md) | Показати стрілку й відстань на HUD через hudsend та прочитати код завершення | [Hud](hud/src/hud_app.cpp) |
+| [hello](hello/README.uk.md) | Нативна програма QNX (без HMI): форма демона-помічника застосунку | [hello.c](hello/hello.c) |
+| [home](home/README.uk.md) | Власний головний екран: сітка плиток встановлених застосунків, яку малює нативна програма у своєму вікні замість HMI (`nbte_overlay`); плагін перетворює крутилку на фокус і відкриває натиснутий застосунок (`nbte::listApps`, `nbte::openApp`) | [home_app.cpp](home/src/home_app.cpp), [home.c](home/src/home.c), [Home.xml](home/res/Home.xml) |
+| [tile](tile/README.uk.md) | Плитка головного меню (pad), яку малює стоковий віджет (`nbte::PadRow`, `nbte_pad.hpp`), її рядок в Options > Contents of main menu, дотик, що відкриває екран застосунку, і власна картка на головному екрані (`card=` у `nbtapp.ini`); архіви TextDB / ImageDB з `res/make_db.py` | [tile_app.cpp](tile/src/tile_app.cpp), [Tile.xml](tile/res/Tile.xml), [make_db.py](tile/res/make_db.py) |
+
+[att-src]: attention/src/attention_app.cpp
+[att-xml]: attention/res/Attention.xml
+[car-src]: cardata/src/cardata_app.cpp
+[car-xml]: cardata/res/CarData.xml
+[bus-app]: bus/src/bus_app.cpp
+[bus-src]: bus/src/busd.c
+[list-src]: list/src/list_app.cpp
+[list-xml]: list/res/List.xml
 
 Збірка (потрібні тулчейн і бібліотеки прошивки, див. `nbte/c/qnx-build.sh`):
 
@@ -33,9 +49,5 @@ App Installer. Лог застосунок пише в `/dev/shmem/<Name>-app.lo
 
 | Можливість | Заголовок / модуль | Застосунок |
 |---|---|---|
-| Плитка головного меню (pad) | `nbte/c/nbte_pad.hpp` | [weather](https://github.com/nbte-online/nbte-weather) |
-| Один застосунок відкриває екран іншого | `nbte/c/nbte_apps.hpp` | [apps-menu](https://github.com/nbte-online/nbte-apps-menu) |
-| Виклики між своїми модулями (nbus) | `nbte/bus.py`, `nbte/c/nbte_bus.hpp` | [netlink](https://github.com/nbte-online/nbte-netlink) |
-| Списки, слайдери, шкали, кільце очікування | `nbte/c/bmw_pluginapp.hpp` | [uilab](https://github.com/nbte-online/nbte-uilab) |
 | Підказки навігації на приборці й HUD | `nbte.nav`, `nbte.hudterm` | [hudsend](https://github.com/nbte-online/nbte-hudsend) |
 | Список приборки (KIList) | `nbte.kilist` | [playnav](https://github.com/nbte-online/nbte-playnav) |

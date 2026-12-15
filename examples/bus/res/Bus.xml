@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="199" entryButtonFocusID="32749" insertStateID="3" text="Bus">
+    <entryButton id="1801" action="1810" />
+    <actions>
+      <hmiAction id="1810" target="1820" />
+      <raAction id="1811" />
+    </actions>
+    <models>
+      <raDataModel id="1831" />
+      <raDataModel id="1832" />
+    </models>
+    <events>
+      <focusEvent id="1860" target="1820" />
+    </events>
+    <hmiStates>
+      <hmiState id="1820" text="Bus">
+        <components>
+          <button id="1841" action="1811" text="Call add(2, 3)" />
+          <label id="1842" model="1831" text="Reply: -">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+          <label id="1843" model="1832" text="Daemon counter: -">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

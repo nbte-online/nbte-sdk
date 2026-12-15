@@ -61,5 +61,34 @@ class ListApps(unittest.TestCase):
                          [("Image", "Image", "0"), ("Timer", "Timer", "0")])
 
 
+
+@unittest.skipIf(CXX is None, "no C++ compiler on PATH")
+class ListCards(ListApps):
+    """nbte::listCards: the home cards the installed apps declare (card=... in nbtapp.ini)."""
+
+    def cards(self, *roots):
+        run = subprocess.run([self.bin, "cards", *roots], capture_output=True, text=True, check=True)
+        return [tuple(line.split("|")) for line in run.stdout.splitlines()]
+
+    def test_declarations_order_and_live_title(self):
+        root = tempfile.mkdtemp(dir=self.tmp)
+        place = os.path.join(root, "current.txt")
+        self.plugin(root, "Weather", "title=Weather\ncard=Weather|950|Weather|%s:place\n"
+                                     "card=Weather | 951 | Weather (picture) |%s:place\r\n" % (place, place))
+        self.plugin(root, "PlayNav", "card=CarPlay|350|CarPlay route\n")
+        self.plugin(root, "Apps", "card=Apps|750|Apps\ncard=Apps|0|no pad\ncard=|751|no card\ncard=Apps|752\n")
+        self.plugin(root, "Plain", "title=Plain\n")
+        expected = [("Apps", "Apps", "750", "Apps", "Apps"), ("PlayNav", "CarPlay", "350", "CarPlay route", "CarPlay"),
+                    ("Weather", "Weather", "950", "Weather", "Weather"),
+                    ("Weather", "Weather", "951", "Weather (picture)", "Weather")]
+        self.assertEqual(self.cards(root), expected)
+        with open(place, "w", encoding="utf-8") as out:
+            out.write("temp=9 C\nplace=Kyiv\n")
+        self.assertEqual(self.cards(root)[2][4], "Kyiv")
+        with open(place, "w", encoding="utf-8") as out:
+            out.write("place=\n")
+        self.assertEqual(self.cards(root)[2][4], "Weather")
+
+
 if __name__ == "__main__":
     unittest.main()

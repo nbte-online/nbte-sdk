@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Home: a row in the Apps list (My Vehicle > Apps) opens screen 20. Its only item is list 40 of blank rows
+     (model 32, one row per tile): the knob moves it, selectAction 22 reports the row, action 21 is the press.
+     home-qnx draws the tiles over it. Ids shared with src/home_app.cpp. -->
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="199" entryButtonFocusID="32751" insertStateID="3" text="Home">
+    <entryButton id="1" action="10" />
+    <actions>
+      <hmiAction id="10" target="20" />
+      <raAction id="21" />
+      <raAction id="22" />
+    </actions>
+    <models>
+      <raListModel id="32" />
+    </models>
+    <events>
+      <focusEvent id="60" target="20" />   <!-- nbte_open_screen: Apps opens this screen -->
+    </events>
+    <hmiStates>
+      <hmiState id="20" text="Home">
+        <components>
+          <list id="40" model="32" action="21" selectAction="22" />
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

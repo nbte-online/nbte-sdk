@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="199" entryButtonFocusID="32747" insertStateID="3" text="Hud">
+    <entryButton id="2801" action="2810" />
+    <actions>
+      <hmiAction id="2810" target="2820" />
+      <raAction id="2811" />
+      <raAction id="2812" />
+    </actions>
+    <models>
+      <raDataModel id="2831" />
+    </models>
+    <events>
+      <focusEvent id="2860" target="2820" />
+    </events>
+    <hmiStates>
+      <hmiState id="2820" text="Hud">
+        <components>
+          <button id="2841" action="2811" text="Show arrow" />
+          <button id="2843" action="2812" text="Hide" />
+          <label id="2842" model="2831" text="hudsend: -">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

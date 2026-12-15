@@ -1,3 +1,4 @@
+"""Host tests of nbte.png, the stdlib PNG writer and reader."""
 import struct
 import unittest
 import zlib

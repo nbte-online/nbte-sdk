@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="199" entryButtonFocusID="32748"
+             insertStateID="3" text="Attention">
+    <entryButton id="1901" action="1910" />
+    <actions>
+      <hmiAction id="1910" target="1920" />
+      <raAction id="1911" />
+      <raAction id="1912" />
+      <raAction id="1913" />
+    </actions>
+    <models>
+      <raDataModel id="1931" />
+    </models>
+    <events>
+      <focusEvent id="1960" target="1920" />
+    </events>
+    <hmiStates>
+      <hmiState id="1920" text="Attention">
+        <components>
+          <button id="1941" action="1911" text="Add an action" />
+          <button id="1942" action="1912" text="Clear" />
+          <button id="1943" action="1913" text="Refresh" />
+          <label id="1944" model="1931" text="Waiting: -">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

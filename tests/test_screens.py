@@ -30,6 +30,15 @@ class ScreenPictureTests(unittest.TestCase):
         self.assertEqual(tuple(pixels[0:3]), (10, 20, 30))
         self.assertEqual(tuple(pixels[(4 * 4 + 3) * step:(4 * 4 + 3) * step + 3]), (40, 50, 60))
 
+    def test_ignore_boxes_are_parsed_from_the_command_line(self):
+        argv = ["--out", "a.png", "--ignore", "190,415,540,475", "--check", "g.png", "--ignore", "0,0,1,1"]
+        self.assertEqual(screens.ignore_boxes(argv), [(190, 415, 540, 475), (0, 0, 1, 1)])
+        self.assertEqual(screens.ignore_boxes(["--check", "g.png"]), [])
+
+    def test_ignore_boxes_move_to_every_picture_of_the_column(self):
+        pictures = [(4, 3, b""), (4, 3, b"")]
+        self.assertEqual(screens.sheet_boxes([(1, 0, 2, 1)], pictures), [(1, 0, 2, 1), (1, 3, 2, 4)])
+
 
 if __name__ == "__main__":
     unittest.main()

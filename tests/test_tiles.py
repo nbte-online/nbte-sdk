@@ -1,4 +1,6 @@
 """Host tests for nbte.emu.tiles: the picture logic of the tile review, without an emulator."""
+import os
+import tempfile
 import unittest
 
 from nbte import png
@@ -68,6 +70,30 @@ class PictureTests(unittest.TestCase):
         self.assertEqual(tiles.different_share(plain, nearly), 0.0)
         self.assertAlmostEqual(tiles.different_share(plain, marked), 0.1)
         self.assertEqual(tiles.different_share(plain, (5, 20, "rgb", bytes(300))), 1.0)
+
+    def test_ignored_box_is_not_compared(self):
+        plain = (10, 10, "rgb", bytes(300))
+        marked = (10, 10, "rgb", b"\xff" * 30 + bytes(270))                 # pixels 0..9 of row 0 differ
+        self.assertEqual(tiles.different_share(plain, marked, [(0, 0, 10, 1)]), 0.0)
+        self.assertAlmostEqual(tiles.different_share(plain, marked, [(0, 0, 5, 1)]), 0.05 / 0.95)
+        self.assertEqual(tiles.different_share(plain, marked, [(0, 0, 10, 10)]), 0.0)   # whole picture ignored
+
+    def test_ignored_box_is_clipped_to_the_picture(self):
+        self.assertEqual(tiles.ignored_pixels(4, 2, [(2, 1, 99, 99)]), {6, 7})
+
+    def test_check_passes_when_only_an_ignored_box_differs(self):
+        golden = (20, 20, "rgb", bytes(20 * 20 * 3))
+        changed = bytearray(golden[3])
+        for y in range(2, 6):                                                # a "version label" in a 10 x 4 box
+            changed[(y * 20 + 2) * 3:(y * 20 + 12) * 3] = b"\xff" * 30
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "golden.png")
+            with open(path, "wb") as target:
+                target.write(png.encode(20, 20, bytes(golden[3])))
+            tiles.check(png.encode(20, 20, bytes(changed)), path, os.path.join(folder, "rejected.png"),
+                        ignore=[(0, 0, 14, 8)])
+            with self.assertRaises(SystemExit):
+                tiles.check(png.encode(20, 20, bytes(changed)), path, os.path.join(folder, "rejected.png"))
 
 
 if __name__ == "__main__":

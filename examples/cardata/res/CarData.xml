@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="199" entryButtonFocusID="32750"
+             insertStateID="3" text="CarData">
+    <entryButton id="16201" action="16210" />
+    <actions>
+      <hmiAction id="16210" target="16220" />
+    </actions>
+    <models>
+      <raDataModel id="16231" />
+      <raDataModel id="16232" />
+      <raDataModel id="16233" />
+      <raDataModel id="16234" />
+    </models>
+    <events>
+      <focusEvent id="16260" target="16220" />
+    </events>
+    <hmiStates>
+      <hmiState id="16220" text="CarData">
+        <components>
+          <label id="16241" model="16231" text="Drive mode: --">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+          <label id="16242" model="16232" text="Speed: -- km/h">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+          <label id="16243" model="16233" text="Heading: -- deg">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+          <label id="16244" model="16234" text="GPS fix: no">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

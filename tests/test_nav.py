@@ -1,3 +1,4 @@
+"""Host tests of nbte.nav: manoeuvre records for the cluster and HUD."""
 import struct
 import unittest
 

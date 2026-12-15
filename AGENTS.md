@@ -57,6 +57,9 @@ Prefer one final check over many screenshots: a review tool with `--check GOLDEN
 
 ## House style (checked by `tests/test_style.py`)
 
+The full naming and layout rules for the SDK and the apps are in [docs/coding-standard.md](docs/coding-standard.md);
+`nbte lint` checks them across the workspace.
+
 - Comments and docs in English; each document has a Ukrainian pair `name.uk.md`. No Russian documents.
 - Every module and class has a docstring; so does every public function of five lines or more.
 - No unused imports, no function over 60 lines, no line over 120 characters, no path of one machine.
