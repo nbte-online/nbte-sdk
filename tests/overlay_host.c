@@ -26,6 +26,13 @@ static void parsers(void) {
     CHECK(nbte_overlay_has_surface(SURFACE, 256));
     CHECK(!nbte_overlay_has_surface(SURFACE, 3420));
     CHECK(!nbte_overlay_has_surface("surface 3420 (0xd5c) not found\n", 3420));
+    static const char HMI[] = "surface 256 (0x100)\n- original size:      x=1280, y=480\n"
+                              "- destination region: x=160, y=30, w=1280, h=480\n";
+    int v[4];
+    CHECK(nbte_overlay_parse_numbers(HMI, "- original size:", v, 2) == 2 && v[0] == 1280 && v[1] == 480);
+    CHECK(nbte_overlay_parse_numbers(HMI, "- destination region:", v, 4) == 4 && v[0] == 160 && v[1] == 30
+          && v[2] == 1280 && v[3] == 480);
+    CHECK(nbte_overlay_parse_numbers(SURFACE, "- original size:", v, 2) == -1);
 }
 
 static void commands(void) {
@@ -38,6 +45,10 @@ static void commands(void) {
     CHECK(strstr(out, "set layer 0x80000000 render order 3420\n") != 0);
     CHECK(strstr(out, "set surface 256 visibility 0\n") != 0);
     CHECK(strstr(out, "set surface 3420 destination region 0 0 1440 540\n") != 0);
+    o.dst[0] = 160; o.dst[1] = 30; o.dst[2] = 1280; o.dst[3] = 480;     /* where the HMI stands: ours goes there */
+    CHECK(nbte_overlay_commands(&o, 1, out, sizeof out) == 0);
+    CHECK(strstr(out, "set surface 3420 destination region 160 30 1280 480\n") != 0);
+    memset(o.dst, 0, sizeof o.dst);
     /* the HMI is hidden only after our surface is the layer's one surface: the last line shows ours */
     CHECK(strstr(out, "render order 3420") < strstr(out, "set surface 256 visibility 0"));
     const char *last = "set surface 3420 visibility 1\n";

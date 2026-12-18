@@ -20,6 +20,8 @@ instrument cluster and HUD, an emulator client for testing without a car. Non-co
 - BMW firmware files, fonts and shaders stay on the developer's machine: never into the repository or a release.
 - No code copied from other projects. `nbte/c/bmw_pluginapp.hpp` holds declarations only.
 - Python side: stdlib only (Pillow is optional, for `nbte.tilesim` pictures).
+- Owner settings and switches live in `/var/opt/<app>/`, never only in the plugin folder or `/dev/shmem`; every wait
+  has a timeout; nothing ships before the upgrade test passes. Full rules: [docs/app-state-and-updates.md](docs/app-state-and-updates.md).
 
 ## Layout
 
