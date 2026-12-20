@@ -1,0 +1,17 @@
+{
+  "about": "Amber accents on the stock dark background. Colours only: no image or file of the head unit is replaced.",
+  "colours": {
+    "Highlighted_Active": "#FFB000",
+    "Focusable_Active": "#FFE7B0",
+    "Focusable_Inactive": "#B89A6A",
+    "Headline_Active": "#C08A3E",
+    "Functionlist_Active": "#FFE7B0",
+    "Functionlist_Inactive": "#B89A6A",
+    "Status_Time_Active/1": "#FFB000",
+    "Status_Time_Active/2": "#C08A3E",
+    "COLOR_YELLOW_ENTERTAINMENT_TILE": "#FFB000",
+    "COLOR_BLUE_COMMUNICATION_TILE": "#E07000",
+    "COLOR_GREEN_NAVIGATION_TILE": "#C89000",
+    "COLOR_CONNECTEDDRIVE_TILE": "#FF8A00"
+  }
+}

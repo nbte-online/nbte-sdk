@@ -1,0 +1,38 @@
+# Виконання коду в потоці HMI та зміна плиток у пам’яті
+
+[English](runtime-patches.md)
+
+`PluginApp::post` може оновлювати моделі в потоці фреймворку. Створення там контролера віджета може
+спричинити збій у `getHmiTimer`. Працюйте з об’єктами HMI в потоці HMI.
+
+1. Зарезервуйте в XML вільний номер `focusEvent` з ціллю, якої немає серед станів.
+2. Перед викликом події встановіть диспетчер. Він перехоплює `CFocusEvent::perform` для цієї цілі,
+   а решту передає штатному методу. У процесі перехопленням може володіти лише один плагін.
+3. Зніміть перехоплення перед вивантаженням. Перевірка збірки HmiMain3D через `/proc/self/as` відхиляє невідповідну
+версію.
+
+З [nbte_hmithread.hpp](../nbte/c/nbte_hmithread.hpp) для `<focusEvent id="65" target="64101" />`
+і функції плагіна `onHmi`
+
+```cpp
+if (nbte::hmiThreadInstall(64101, &onHmi, log)) app->triggerEvent(65);
+// During unload
+nbte::hmiThreadRemove(log);
+```
+
+Для всіх віджетів плагінів `nbte::tileStatePatch` переспрямовує три виклики менеджера в оперативній пам’яті.
+Вибір залишається в ConnectedDrive. Перезапуск HMI скидає зміну. Натискання обробляє штатний контролер,
+доки не встановите `nbte::tileTapPatch` для підтримуваної плитки. Для штатної дії є `nbte::tileTapStock`.
+Для одного віджета див. [Головний екран](home-screen.uk.md).
+
+`nbte::findObjects` шукає вказівники на віртуальні таблиці в доступних для запису ділянках купи.
+Скануйте один раз і перевіряйте `objectAlive` перед повторним використанням.
+
+## Вихідні файли
+
+- [c/nbte_hmithread.hpp](../nbte/c/nbte_hmithread.hpp)
+- [c/nbte_firmware.hpp](../nbte/c/nbte_firmware.hpp)
+- [c/nbte_tilestate.hpp](../nbte/c/nbte_tilestate.hpp)
+- [c/nbte_hmiscan.hpp](../nbte/c/nbte_hmiscan.hpp)
+
+[Документація SDK за темами](README.uk.md)

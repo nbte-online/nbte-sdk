@@ -32,6 +32,22 @@ class SixWbTests(unittest.TestCase):
     def test_comma_becomes_decimal_point(self):
         self.assertEqual(nav.show_messages("straight", "1,5", "km", "cluster")[9][2], b"\x00\x1b\x01" + b"1.5\x00")
 
+    def test_optional_street(self):
+        args = ("right", "150", "m", "cluster")
+        base = nav.show_messages(*args)
+        road = "é€" + "x" * 31
+        shown = [(0, 0x210, bytes.fromhex("001a01e9a4") + b"x" * 30 + b"\0"), (0, 0x204, bytes.fromhex("001a01"))]
+        clear = [(0, 0x210, bytes.fromhex("001a0100")), (0, 0x204, bytes.fromhex("001a00"))]
+        self.assertEqual(nav.show_messages(*args, street=road), base + shown)
+        self.assertEqual(nav.show_messages(*args, street=""), base + clear)
+        self.assertEqual(nav.hide_messages("cluster", street=True), nav.hide_messages("cluster") + clear)
+        hud = nav.show_messages("right", "150", "m", "hud", street=road)
+        self.assertEqual(hud[-2:], [(2, fkt, data) for _, fkt, data in shown])
+        for target in ("6wa",):
+            args = ("right", "150", "m", target)
+            self.assertEqual(nav.show_messages(*args, street=road), nav.show_messages(*args))
+            self.assertEqual(nav.hide_messages(target, street=True), nav.hide_messages(target))
+
     def test_hide(self):
         self.assertEqual(nav.hide_messages("both"), [(0, 0x204, bytes.fromhex("001700")),
                                                      (2, 0x204, bytes.fromhex("001700"))])
