@@ -22,6 +22,7 @@ TOOLS = {
     "statepreview": ("nbte.statepreview", "preview and check HMI screens from app XML"),
     "iap2": ("nbte.iap2", "decode CarPlay route guidance records"),
     "symbols": ("nbte.check_symbols", "check that a plugin's imports exist in the firmware libraries"),
+    "notify": ("nbte.notify", "pop-up notification for an app through App Installer (emulator, or --print for a car)"),
     "theme": ("nbte.theme", "HMI colour themes: list and patch the colour registry"),
     "guest": ("nbte.emu.guest", "emulator: run a command or copy a file in the guest"),
     "frames": ("nbte.emu.frames", "emulator: save the current frame of a display as PNG"),
