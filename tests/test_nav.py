@@ -15,8 +15,9 @@ class SixWbTests(unittest.TestCase):
         seq = [(fkt, data.hex()) for _inst, fkt, data in nav.show_messages("straight", "300", "m", "cluster")]
         self.assertEqual(seq[:3], [(0x220, "0020"), (0x219, "002000"), (0x21B, "002004")])
         self.assertEqual(seq[4:], [(0x20E, "001f0020"), (0x204, "002001"), (0x204, "001f00"), (0x204, "001b01"),
-                                   (0x204, "001c01"), (0x210, "001b01" + b"300".hex() + "00"),
-                                   (0x210, "001c01" + b"m".hex() + "00"), (0x204, "001701")])
+                                   (0x204, "001c01"), (0x210, "001b00" + "300".encode("utf-16-be").hex() + "0000"),
+                                   (0x210, "001c00" + "m".encode("utf-16-be").hex() + "0000"),
+                                   (0x204, "001701")])
         self.assertEqual(polygon_points(nav.show_messages("straight", "300", "m", "cluster")[3][2]),
                          nav.ARROWS["straight"])
 
@@ -30,14 +31,16 @@ class SixWbTests(unittest.TestCase):
                 self.assertTrue(0 <= x < 120 and 0 <= y < 72, (arrow, x, y))
 
     def test_comma_becomes_decimal_point(self):
-        self.assertEqual(nav.show_messages("straight", "1,5", "km", "cluster")[9][2], b"\x00\x1b\x01" + b"1.5\x00")
+        distance = nav.show_messages("straight", "1,5", "km", "cluster")[9][2]
+        self.assertEqual(distance, b"\x00\x1b\x00" + "1.5".encode("utf-16-be") + b"\x00\x00")
 
     def test_optional_street(self):
         args = ("right", "150", "m", "cluster")
         base = nav.show_messages(*args)
-        road = "é€" + "x" * 31
-        shown = [(0, 0x210, bytes.fromhex("001a01e9a4") + b"x" * 30 + b"\0"), (0, 0x204, bytes.fromhex("001a01"))]
-        clear = [(0, 0x210, bytes.fromhex("001a0100")), (0, 0x204, bytes.fromhex("001a00"))]
+        road = "é€Ж" + "x" * 31
+        shown = [(0, 0x210, bytes.fromhex("001a00") + ("é€Ж" + "x" * 29).encode("utf-16-be") + b"\0\0"),
+                 (0, 0x204, bytes.fromhex("001a01"))]
+        clear = [(0, 0x210, bytes.fromhex("001a000000")), (0, 0x204, bytes.fromhex("001a00"))]
         self.assertEqual(nav.show_messages(*args, street=road), base + shown)
         self.assertEqual(nav.show_messages(*args, street=""), base + clear)
         self.assertEqual(nav.hide_messages("cluster", street=True), nav.hide_messages("cluster") + clear)
@@ -76,6 +79,23 @@ class SixWaTests(unittest.TestCase):
 
     def test_only_6wb_profiles_are_emulated(self):
         self.assertEqual({name for name, p in nav.PROFILES.items() if p.emulated}, {"6wb", "6wb-hud"})
+
+
+class FontTests(unittest.TestCase):
+    def test_glyph_table_is_sorted_and_disjoint(self):
+        for (_, last), (first, end) in zip(nav.WB_GLYPHS, nav.WB_GLYPHS[1:]):
+            self.assertLess(last + 1, first)
+        self.assertTrue(all(first <= end for first, end in nav.WB_GLYPHS))
+
+    def test_ukrainian_alphabet_is_drawn(self):
+        alphabet = "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ" "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя’"
+        self.assertTrue(all(nav.wb_glyph(c) for c in alphabet))
+
+    def test_font6wb_ranges(self):
+        from nbte.emu import font6wb
+        self.assertEqual(font6wb.ranges([0x41, 0x40, 0x42, 0x50]), [(0x40, 0x42), (0x50, 0x50)])
+        self.assertTrue(all(nav.wb_glyph(c) for c in font6wb.SAMPLES))
+        self.assertFalse(any(nav.wb_glyph(c) for c in font6wb.LEFT_OUT))
 
 
 class ValidationTests(unittest.TestCase):
