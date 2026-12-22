@@ -13,3 +13,4 @@
 - [Стандарт коду](coding-standard.uk.md)
 - [Стан і оновлення застосунку](app-state-and-updates.uk.md)
 - [Сенсорна панель](touchpad.uk.md)
+- [Свій інтерфейс: маршрути й інструменти рендеру](rendering.uk.md)

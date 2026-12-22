@@ -39,7 +39,7 @@ static void commands(void) {
     NbteOverlay o;
     char out[600];
     memset(&o, 0, sizeof o);
-    o.surface = 3420; o.w = 1440; o.h = 540; o.hmi_visible = 1;
+    o.surface = 3420; o.w = 1440; o.h = 540; o.hmi_visible = 1; o.area_top = -1;
     snprintf(o.order, sizeof o.order, "256,300");
     CHECK(nbte_overlay_commands(&o, 1, out, sizeof out) == 0);
     CHECK(strstr(out, "set layer 0x80000000 render order 3420\n") != 0);
@@ -59,9 +59,42 @@ static void commands(void) {
     CHECK(nbte_overlay_commands(&o, 1, out, 40) == -1);
 }
 
+/* area mode (NBT-218): the HMI stays, ours goes on top of it below the status bar */
+static void area(void) {
+    NbteOverlay o;
+    char out[600];
+    memset(&o, 0, sizeof o);
+    o.surface = 3420; o.w = 1280; o.h = 400; o.area_top = 80; o.hmi_visible = 1;
+    snprintf(o.order, sizeof o.order, "256");
+    o.dst[0] = 160; o.dst[1] = 30; o.dst[2] = 1280; o.dst[3] = 480;
+    CHECK(nbte_overlay_commands(&o, 1, out, sizeof out) == 0);
+    CHECK(strstr(out, "set layer 0x80000000 render order 256,3420\n") != 0);
+    CHECK(strstr(out, "set surface 256 visibility") == 0);              /* the HMI is never hidden */
+    CHECK(strstr(out, "set surface 3420 destination region 160 110 1280 400\n") != 0);
+    o.dst[2] = 1440; o.dst[3] = 540; o.dst[0] = 0; o.dst[1] = 0;      /* HMI scaled up: 80 of 480 -> 90 of 540 */
+    CHECK(nbte_overlay_commands(&o, 1, out, sizeof out) == 0);
+    CHECK(strstr(out, "set surface 3420 destination region 0 90 1440 450\n") != 0);
+    memset(o.dst, 0, sizeof o.dst);                                   /* no region known: the window's own size */
+    CHECK(nbte_overlay_commands(&o, 1, out, sizeof out) == 0);
+    CHECK(strstr(out, "set surface 3420 destination region 0 80 1280 400\n") != 0);
+    CHECK(strstr(out, "set surface 3420 source region 0 0 1280 400\n") != 0);
+    CHECK(nbte_overlay_crop_top(&o, 56) == 0);                        /* a window 56 rows taller: its header cut */
+    CHECK(nbte_overlay_commands(&o, 1, out, sizeof out) == 0);
+    CHECK(strstr(out, "set surface 3420 source region 0 56 1280 400\n") != 0);
+    CHECK(strstr(out, "set surface 3420 destination region 0 80 1280 400\n") != 0);
+    CHECK(nbte_overlay_commands(&o, 0, out, sizeof out) == 0);       /* restore is the same as the whole-screen one */
+    CHECK(!strcmp(out, "set layer 0x80000000 render order 256\nset surface 256 visibility 1\n"
+                       "set surface 3420 visibility 0\n"));
+    o.shown = 0;
+    CHECK(nbte_overlay_set_visible(&o, 0) == -1);                     /* not shown yet: nothing to toggle */
+    o.area_top = -1;
+    CHECK(nbte_overlay_crop_top(&o, 56) == -1);                       /* whole-screen mode: no crop */
+}
+
 int main(void) {
     parsers();
     commands();
+    area();
     if (!g_failed) printf("ok\n");
     return g_failed;
 }

@@ -184,6 +184,7 @@ typedef pthread_t qm_thread;
 #define QM_MAP_FIXED MAP_FIXED
 #define qm_errno errno
 #define QM_RTLD_NOW RTLD_NOW
+#define QM_RTLD_DEFAULT RTLD_DEFAULT
 #define QM_SIGALRM SIGALRM
 
 static inline const char *qm_dirent_name(void *ent) { return ((struct dirent *)ent)->d_name; }

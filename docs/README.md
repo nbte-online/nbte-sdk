@@ -13,3 +13,4 @@
 - [Coding standard](coding-standard.md)
 - [App state and updates](app-state-and-updates.md)
 - [Touchpad](touchpad.md)
+- [Draw your own UI: rendering routes and tools](rendering.md)
