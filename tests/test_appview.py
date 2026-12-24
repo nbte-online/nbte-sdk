@@ -21,7 +21,8 @@ class AppViewTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "appview_host"
             subprocess.run([CC, "-std=c11", "-D_DEFAULT_SOURCE", "-D_DARWIN_C_SOURCE", "-Wall", "-Wextra", "-Werror",
-                            "-I", str(SDK), str(HERE / "appview_host.c"), str(SDK / "nbte_appview.c"), str(SDK / "nbte_overlay.c"),
+                            "-I", str(SDK), str(HERE / "appview_host.c"), str(SDK / "nbte_appview.c"),
+                             str(SDK / "nbte_overlay.c"),
                             str(SDK / "nbte_screen.c"), str(SDK / "nbte_draw.c"), "-o", str(exe)],
                            check=True)
             run = subprocess.run([str(exe)], capture_output=True, text=True)

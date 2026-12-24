@@ -7,8 +7,9 @@
  * What: HmiMain3D takes every input event from CHmiEventQueue::pop(bool) and pop(unsigned) of libhmicom.so,
  * called through its PLT. Their GOT slots are found at run time: the ELF header of the executable in memory
  * (0x100000) -> PT_DYNAMIC -> DT_JMPREL, the R_ARM_JUMP_SLOT whose symbol has that name. Each slot is pointed at
- * our wrapper, which calls the value the slot held before (libhmicom, or another wrapper) and, when the event is a
- * CHmiControllerEvent (by RTTI name), passes its key code and pressed flag to the handler. Events are only
+ * a stub that jumps to our wrapper, which calls the value the slot held before (libhmicom, or the stub of another
+ * plugin) and, when the event is a CHmiControllerEvent (by RTTI name), passes its key code and pressed flag to the
+ * handler. Events are only
  * observed: never changed, never swallowed. The GOT is in a writable segment (no RELRO): one aligned word store;
  * when it is not writable, the page is remapped from a RAM file as in nbte_tilestate.hpp. On other firmware
  * (no ELF header, no such symbol) nothing is changed. An HMI restart drops the patch. Details and key codes: the
@@ -16,7 +17,7 @@
  *
  *   void onKey(unsigned key, unsigned pressed) { if (pressed && key == nbte::kKeyTiltUp) ... }
  *   nbte::controllerPatch(&onKey, log);   // 0 = patched, -1 = other firmware, -2 = write failed
- *   nbte::controllerUnpatch();            // in finalize: puts the old values back (only where ours still is)
+ *   nbte::controllerUnpatch();            // in finalize: takes our wrapper out, whoever hooked after us
  *
  * In the emulator, call controllerPatch only once controllerReady() is true (see there); on a unit it always is.
  *
@@ -123,11 +124,38 @@ inline unsigned elfJumpSlot(const ElfImage& e, const char* name) {
     return 0;
 }
 
-/* What the HMI's GOT slot of pop(unsigned) holds now; 0 when the import is not found. */
+/* ---- the stubs ----------------------------------------------------------------------------------------------- */
+
+/* What a slot is pointed at: two instructions' worth of memory that stays mapped when the plugin goes. A plugin that
+ * hooks after us keeps calling our stub for ever, so an unloading plugin sends its stub on to `before`. */
+struct ControllerStub {
+    unsigned jump;                // ldr pc, [pc, #-4]: goes to `target`
+    volatile unsigned target;     // our wrapper, or `before` once the plugin is unloaded
+    unsigned before;              // what the slot held when this stub took it
+    unsigned magic;
+};
+
+static const unsigned kControllerJump = 0xe51ff004u, kControllerMagic = 0x6e627465u;
+
+inline const ControllerStub* controllerStubAt(unsigned address) {
+    return reinterpret_cast<const ControllerStub*>(static_cast<unsigned long>(address));
+}
+
+/* The function under the stubs of all plugins: libhmicom's pop, or the emulator's preload. */
+inline unsigned controllerUnder(unsigned value, const ControllerStub* (*at)(unsigned) = &controllerStubAt) {
+    for (int i = 0; i < 64 && value && !(value & 3); i++) {
+        const ControllerStub* stub = at(value);
+        if (stub->jump != kControllerJump || stub->magic != kControllerMagic) break;
+        value = stub->before;
+    }
+    return value;
+}
+
+/* What the HMI's GOT slot of pop(unsigned) holds now, under the stubs of plugins; 0 when the import is not found. */
 inline unsigned controllerSlotValue() {
     ElfImage image = {reinterpret_cast<const unsigned char*>(kControllerImage), kControllerImage};
     unsigned slot = elfJumpSlot(image, kControllerPops[1]);
-    return slot ? *reinterpret_cast<volatile unsigned*>(slot) : 0;
+    return slot ? controllerUnder(*reinterpret_cast<volatile unsigned*>(slot)) : 0;
 }
 
 /* True in the emulator: there its controller preload stands in front of libhmicom's pop, so the HMI's slot holds
@@ -152,7 +180,9 @@ inline bool controllerReady() {
     return display && *reinterpret_cast<unsigned*>(display) == 0x02a99cb8u && display[0x30] && display[0x3d];
 }
 
-/* ---- the event and the wrapper ------------------------------------------------------------------------------ */
+/* ---- the event and the wrapper: internal linkage, or plugins would share one state through the linker -------- */
+
+namespace {
 
 /* True when `event` is a CHmiControllerEvent (by its RTTI name); fills its key code and pressed flag. */
 inline bool controllerEvent(const void* event, unsigned* key, unsigned* pressed) {
@@ -171,6 +201,7 @@ struct ControllerState {
     ControllerHandler handler;
     ControllerPop before[2];      // what each slot held before us
     unsigned slot[2];             // the GOT slots, 0 = not patched
+    ControllerStub* stubs;        // two, on a page of their own that is never unmapped
     volatile int busy;            // calls inside our wrappers right now
 };
 
@@ -198,6 +229,23 @@ inline unsigned controllerOurs(int i) {
     return reinterpret_cast<unsigned>(i ? &controllerPop<1> : &controllerPop<0>);
 }
 
+/* A page with the two stubs, or 0. It is mapped from a RAM file already written, so no instruction is ever stored
+ * through the mapping (that would need a cache flush); `target` and `before` are data. Shared, so that storing them
+ * does not make a new copy of the page. */
+inline ControllerStub* controllerStubs() {
+    static ControllerStub page[kTileStatePage / sizeof(ControllerStub)];
+    for (int i = 0; i < 2; i++) page[i].jump = kControllerJump, page[i].magic = kControllerMagic;
+    const char* path = "/dev/shmem/nbte-controller.page";
+    int fd = open(path, O_RDWR | O_CREAT | O_TRUNC, 0600);
+    if (fd < 0) return 0;
+    bool written = write(fd, page, sizeof page) == static_cast<ssize_t>(sizeof page);
+    void* mapped = written ? mmap(0, kTileStatePage, QM_PROT_READ | QM_PROT_WRITE | QM_PROT_EXEC, QM_MAP_SHARED, fd, 0)
+                           : reinterpret_cast<void*>(-1);
+    close(fd);
+    unlink(path);
+    return mapped == reinterpret_cast<void*>(-1) ? 0 : static_cast<ControllerStub*>(mapped);
+}
+
 /* One aligned word store into the GOT, or the RAM-file remap when the segment is read-only. */
 inline bool controllerStore(unsigned slot, unsigned value, bool writable) {
     if (writable) {
@@ -217,14 +265,22 @@ inline int controllerPatch(ControllerHandler handler, void (*log)(const char*)) 
         if (log) log("controller: no CHmiEventQueue::pop import in the HMI: other firmware");
         return -1;
     }
+    if (!s.stubs) s.stubs = controllerStubs();
+    if (!s.stubs) {
+        snprintf(line, sizeof line, "controller: no page for the stubs, errno %d", qm_errno);
+        if (log) log(line);
+        return -2;
+    }
     s.handler = handler;
     for (int i = 0; i < 2; i++) {
+        if (s.slot[i]) continue;                                        // patched already (same load)
         unsigned now = *reinterpret_cast<volatile unsigned*>(slot[i]);
-        if (now == controllerOurs(i)) continue;                         // patched already (same load)
         s.before[i] = reinterpret_cast<ControllerPop>(now);
+        s.stubs[i].before = now;
+        s.stubs[i].target = controllerOurs(i);
         bool writable;
         elfRoom(image, slot[i], &writable);
-        if (!controllerStore(slot[i], controllerOurs(i), writable)) {
+        if (!controllerStore(slot[i], reinterpret_cast<unsigned>(&s.stubs[i]), writable)) {
             snprintf(line, sizeof line, "controller: writing slot %08x failed, errno %d", slot[i], qm_errno);
             if (log) log(line);
             return -2;
@@ -236,23 +292,31 @@ inline int controllerPatch(ControllerHandler handler, void (*log)(const char*)) 
     return 0;
 }
 
-/* Puts the old values back where a slot still holds our wrapper, then waits (up to 0.2 s) for calls in flight. */
+/* Takes our wrapper out, then waits (up to 0.2 s) for calls in flight. A slot that still holds our stub gets its old
+ * value back; under the stub of a plugin that hooked later ours stays and passes every call on. The stubs are given
+ * up, never unmapped: the next patch makes new ones. */
 inline void controllerUnpatch() {
     ControllerState& s = controllerState();
     s.handler = 0;
     for (int i = 0; i < 2; i++) {
-        bool writable;
-        ElfImage image = {reinterpret_cast<const unsigned char*>(kControllerImage), kControllerImage};
-        if (!s.slot[i] || *reinterpret_cast<volatile unsigned*>(s.slot[i]) != controllerOurs(i)) continue;
-        elfRoom(image, s.slot[i], &writable);
-        controllerStore(s.slot[i], reinterpret_cast<unsigned>(s.before[i]), writable);
+        if (!s.slot[i]) continue;
+        unsigned before = s.stubs[i].before;
+        s.stubs[i].target = before;
+        if (*reinterpret_cast<volatile unsigned*>(s.slot[i]) == reinterpret_cast<unsigned>(&s.stubs[i])) {
+            bool writable;
+            ElfImage image = {reinterpret_cast<const unsigned char*>(kControllerImage), kControllerImage};
+            elfRoom(image, s.slot[i], &writable);
+            controllerStore(s.slot[i], before, writable);
+        }
         s.slot[i] = 0;
     }
+    s.stubs = 0;
     for (int i = 0; i < 20 && s.busy; i++) usleep(10000);
 }
 
 #endif  // QNX_TARGET
 
+}  // namespace
 }  // namespace nbte
 
 #endif  // NBTE_CONTROLLER_HPP

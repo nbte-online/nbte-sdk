@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="199" entryButtonFocusID="32742" insertStateID="3" text="ClusterList">
+    <entryButton id="2901" action="2910" />
+    <actions>
+      <hmiAction id="2910" target="2920" />
+      <raAction id="2911" />
+      <raAction id="2912" />
+    </actions>
+    <models>
+      <raDataModel id="2931" />
+    </models>
+    <events>
+      <focusEvent id="2960" target="2920" />
+    </events>
+    <hmiStates>
+      <hmiState id="2920" text="ClusterList">
+        <components>
+          <button id="2941" action="2911" text="Next row" />
+          <button id="2943" action="2912" text="Hide" />
+          <label id="2942" model="2931" text="Hidden">
+            <properties><property id="2" value="false"/></properties>
+          </label>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

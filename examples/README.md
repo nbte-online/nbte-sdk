@@ -17,9 +17,11 @@ Vehicle itself: `apps_list=yes` in `nbtapp.ini`, `NBTE_OPEN_SCREEN` in the sourc
 | [image](image/README.md) | Own drawing in the HMI: a gauge drawn with `nbte_draw`, encoded to PNG and shown in an image component | [image_app.cpp](image/src/image_app.cpp), [Image.xml](image/res/Image.xml) |
 | [bus](bus) | An HMI button calls a daemon over nbus. A timer reads its counter | [Bus][bus-app], [busd][bus-src] |
 | [hud](hud/README.md) | Show a turn arrow and distance on the HUD with hudsend. Read its exit status | [Hud](hud/src/hud_app.cpp) |
+| [clusterlist](clusterlist/README.md) | A list inside the 6WB rev counter (`nbte_kilist.h`), sent by hudsend from the plugin (`nbte_hudsend.hpp`) | [ClusterList](clusterlist/src/clusterlist_app.cpp) |
 | [hello](hello/README.md) | A native QNX program (no HMI): the shape of an app's helper daemon | [hello.c](hello/hello.c) |
 | [home](home/README.md) | An own home screen: a grid of tiles for the installed apps, drawn by a native program in its own window in place of the HMI (`nbte_overlay`); the plugin turns the knob into the focus and opens the pressed app (`nbte::listApps`, `nbte::openApp`) | [home_app.cpp](home/src/home_app.cpp), [home.c](home/src/home.c), [Home.xml](home/res/Home.xml) |
 | [tile](tile/README.md) | A main-menu tile (pad) drawn by a stock widget (`nbte::PadRow`, `nbte_pad.hpp`), its row in Options > Contents of main menu, a touch that opens the app's screen, and a home-screen card of its own (`card=` in `nbtapp.ini`); TextDB / ImageDB archives from `res/make_db.py` | [tile_app.cpp](tile/src/tile_app.cpp), [Tile.xml](tile/res/Tile.xml), [make_db.py](tile/res/make_db.py) |
+| [tachometer](tachometer/README.md) | A web app: a page with rpm, gear and speed from `nbte.js`, a list on the cluster, no plugin and no compiler ([web apps](../docs/web-apps.md)) | [tachometer.js](tachometer/Tachometer/tachometer.js), [index.html](tachometer/Tachometer/index.html) |
 
 [att-src]: attention/src/attention_app.cpp
 [att-xml]: attention/res/Attention.xml
@@ -42,12 +44,3 @@ a car with the App Installer. The app writes its log to `/dev/shmem/<Name>-app.l
 
 `tests/test_examples.py` checks every example: source, XML, manifest and `nbtapp.ini` agree, and, where the toolchain
 is installed, it builds and every imported symbol exists in the firmware.
-
-## Not yet an example
-
-These work in the apps; until they get an example of their own, the app is the reference.
-
-| Feature | Header / module | App |
-|---|---|---|
-| Nav hints on the cluster and HUD | `nbte.nav`, `nbte.hudterm` | [hudsend](https://github.com/nbte-online/nbte-hudsend) |
-| The cluster's list (KIList) | `nbte.kilist` | [playnav](https://github.com/nbte-online/nbte-playnav) |

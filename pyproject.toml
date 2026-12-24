@@ -18,4 +18,4 @@ nbte = "nbte.cli:main"
 include = ["nbte*"]
 
 [tool.setuptools.package-data]
-nbte = ["c/*.h", "c/*.hpp", "c/*.c", "c/*.cpp", "c/*.S", "c/*.sh"]
+nbte = ["c/*.h", "c/*.hpp", "c/*.c", "c/*.cpp", "c/*.S", "c/*.sh", "web/nbte.js", "web/template/*"]

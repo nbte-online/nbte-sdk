@@ -48,6 +48,9 @@ class Controller(unittest.TestCase):
     def test_wrapper_passes_events_through(self):
         self.assertIn("wrapper 1 1 1 1 10 1 0", self.lines)
 
+    def test_firmware_function_is_found_under_the_stubs_of_plugins(self):
+        self.assertIn("under 2000 2000 2000 0", self.lines)
+
 
 if __name__ == "__main__":
     unittest.main()

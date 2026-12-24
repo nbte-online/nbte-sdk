@@ -22,6 +22,8 @@
  *        nbte::ListedApp rows[24];
  *        unsigned n = nbte::listApps(rows, 24);   // installed apps with apps_list, "first" ones on top, then by title
  *
+ * An app made of web pages (web=index.html in nbtapp.ini) needs none of 1-3: openApp shows it in Browser's screen.
+ *
  * The name is the plugin folder name; the library is looked up in the folders the HMI loads plugins from.
  *
  * A card of its own on the home screen (App Installer >= 1.7.0 builds the cards past the stock six from these):
@@ -86,9 +88,6 @@ inline bool callApp(const char* name, const char* symbol) {
     return true;
 }
 
-/* Shows the main screen of another app (its NBTE_OPEN_SCREEN). */
-inline bool openApp(const char* name) { return callApp(name, NBTE_OPEN_SCREEN_SYMBOL); }
-
 /* One row of the "Apps" list: the plugin folder name (for openApp) and the title from its nbtapp.ini. */
 struct ListedApp {
     char plugin[32];
@@ -115,6 +114,34 @@ inline bool iniValue(const char* text, const char* key, char* out, size_t size) 
     }
     return false;
 }
+
+/* A web app (web=PAGE in its nbtapp.ini, no plugin library) opens in Browser's screen: Browser finds its name here. */
+const char* const kWantPath = "/dev/shmem/browser/want";
+
+inline bool openWebApp(const char* name) {
+    char path[160], text[2048], page[64];
+    long n = 0;
+    for (int i = 0; kPluginRoots[i] && n <= 0; i++) {
+        snprintf(path, sizeof path, "%s/%s/nbtapp.ini", kPluginRoots[i], name);
+        int fd = open(path, O_RDONLY);
+        if (fd < 0) continue;
+        n = (long)read(fd, text, sizeof text - 1);
+        close(fd);
+    }
+    if (n <= 0) return false;
+    text[n] = 0;
+    if (!iniValue(text, "web", page, sizeof page) || !page[0]) return false;
+    int fd = open(kWantPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) return false;
+    write(fd, name, strlen(name));
+    close(fd);
+    if (callApp("Browser", NBTE_OPEN_SCREEN_SYMBOL)) return true;
+    unlink(kWantPath);                           // Browser is not installed
+    return false;
+}
+
+/* Shows the main screen of another app (its NBTE_OPEN_SCREEN), or its page when it is a web app. */
+inline bool openApp(const char* name) { return callApp(name, NBTE_OPEN_SCREEN_SYMBOL) || openWebApp(name); }
 
 inline int compareTitles(const char* a, const char* b) {
     for (;; a++, b++) {

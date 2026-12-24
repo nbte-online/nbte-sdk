@@ -1,7 +1,9 @@
 """Host tests of the menu walker: a fake list stands in for the HMI (no emulator)."""
 import os
 import sys
+import types
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -51,6 +53,29 @@ class WalkerTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 walk.choose(5)
         self.assertEqual(fake.pressed, [])
+
+    def open_app_answer(self, answer):
+        """Opens an app of ours on a fake guest that logs `answer`; the commands the guest got."""
+        commands = []
+
+        def ssh(command, **_):
+            commands.append(command)
+            fake.cursor += 1                                                # the screen changes
+            return types.SimpleNamespace(stdout=answer)
+
+        fake = FakeList(length=3, cursor=0)
+        with patch.object(menu.guest, "ssh", ssh), \
+                patch.object(tiles, "titles_shown", lambda _frame: True), self.walker_on(fake) as walk:
+            walk.open(menu.APP, "HeroSwap")
+        return commands
+
+    def test_an_app_is_opened_by_its_plugin_name(self):
+        self.assertIn("echo 'app HeroSwap'", self.open_app_answer("notify: app HeroSwap -> 1\n")[0])
+
+    def test_an_app_that_did_not_open_fails(self):
+        for answer in ("notify: app HeroSwap -> 0\n", ""):
+            with self.assertRaises(SystemExit):
+                self.open_app_answer(answer)
 
 
 if __name__ == "__main__":

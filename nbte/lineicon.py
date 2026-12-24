@@ -5,11 +5,9 @@ Shapes are signed distance functions (negative inside); an outline is drawn wher
 width, anti-aliased. Pure stdlib.
 
     icon_png("globe")              PNG bytes of a 48 x 48 icon for an <imageIdModel> of a menu row
-    icon_png("weather", swap_rb=True)
     NAMES                          the icons this module draws
 
-Our own drawings, not BMW artwork. The HMI plugin image path shows red and blue exchanged; the icons are white, so
-`swap_rb` only matters for coloured variants.
+Our own drawings, not BMW artwork.
 """
 import math
 
@@ -117,11 +115,9 @@ def render(name, size=SIZE):
              for x in range(size)] for y in range(size)]
 
 
-def icon_png(name, size=SIZE, colour=COLOUR, swap_rb=False):
+def icon_png(name, size=SIZE, colour=COLOUR):
     """PNG bytes of the named icon in `colour` on transparent background."""
     r, g, b = colour
-    if swap_rb:
-        r, b = b, r
     pixels = bytearray()
     for row in render(name, size):
         for ink in row:

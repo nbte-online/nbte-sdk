@@ -17,9 +17,11 @@ English: [README.md](README.md)
 | [image](image/README.uk.md) | Своє малювання в HMI: прилад, намальований `nbte_draw`, закодований у PNG і показаний у компоненті image | [image_app.cpp](image/src/image_app.cpp), [Image.xml](image/res/Image.xml) |
 | [bus](bus) | Кнопка HMI викликає метод демона через nbus. Таймер читає лічильник | [Bus][bus-app], [busd][bus-src] |
 | [hud](hud/README.uk.md) | Показати стрілку й відстань на HUD через hudsend та прочитати код завершення | [Hud](hud/src/hud_app.cpp) |
+| [clusterlist](clusterlist/README.uk.md) | Список усередині тахометра 6WB (`nbte_kilist.h`), який плагін надсилає через hudsend (`nbte_hudsend.hpp`) | [ClusterList](clusterlist/src/clusterlist_app.cpp) |
 | [hello](hello/README.uk.md) | Нативна програма QNX (без HMI): форма демона-помічника застосунку | [hello.c](hello/hello.c) |
 | [home](home/README.uk.md) | Власний головний екран: сітка плиток встановлених застосунків, яку малює нативна програма у своєму вікні замість HMI (`nbte_overlay`); плагін перетворює крутилку на фокус і відкриває натиснутий застосунок (`nbte::listApps`, `nbte::openApp`) | [home_app.cpp](home/src/home_app.cpp), [home.c](home/src/home.c), [Home.xml](home/res/Home.xml) |
 | [tile](tile/README.uk.md) | Плитка головного меню (pad), яку малює стоковий віджет (`nbte::PadRow`, `nbte_pad.hpp`), її рядок в Options > Contents of main menu, дотик, що відкриває екран застосунку, і власна картка на головному екрані (`card=` у `nbtapp.ini`); архіви TextDB / ImageDB з `res/make_db.py` | [tile_app.cpp](tile/src/tile_app.cpp), [Tile.xml](tile/res/Tile.xml), [make_db.py](tile/res/make_db.py) |
+| [tachometer](tachometer/README.uk.md) | Вебзастосунок: сторінка з обертами, передачею і швидкістю з `nbte.js`, список на приборці, без плагіна й компілятора ([вебзастосунки](../docs/web-apps.uk.md)) | [tachometer.js](tachometer/Tachometer/tachometer.js), [index.html](tachometer/Tachometer/index.html) |
 
 [att-src]: attention/src/attention_app.cpp
 [att-xml]: attention/res/Attention.xml
@@ -42,12 +44,3 @@ App Installer. Лог застосунок пише в `/dev/shmem/<Name>-app.lo
 
 `tests/test_examples.py` перевіряє кожен приклад: код, XML, маніфест і `nbtapp.ini` узгоджені, а де встановлено
 тулчейн — приклад збирається і кожен імпортований символ є в прошивці.
-
-## Ще без прикладу
-
-Це працює в застосунках; поки немає окремого прикладу, взірець — застосунок.
-
-| Можливість | Заголовок / модуль | Застосунок |
-|---|---|---|
-| Підказки навігації на приборці й HUD | `nbte.nav`, `nbte.hudterm` | [hudsend](https://github.com/nbte-online/nbte-hudsend) |
-| Список приборки (KIList) | `nbte.kilist` | [playnav](https://github.com/nbte-online/nbte-playnav) |

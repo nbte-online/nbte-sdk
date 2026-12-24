@@ -1,0 +1,97 @@
+# Themes: colours and pictures of the head unit
+
+[Українською](themes.uk.md)
+
+A theme is a folder with `theme.json` and PNG files. It names colours by their entry in the HMI colour registry and
+pictures by **role** ("icon of the Media tile"), never by a path on the head unit. Which role is what on screen, its
+size and how the roles were found: [theme-roles.md](../../docs/theme-roles.md).
+
+```json
+{
+  "name": "Contour",
+  "version": "1.0",
+  "about": "Thin line icons with one accent colour.",
+  "marker": "#FFB000",
+  "colours": {"Highlighted_Active": "#FFB000"},
+  "pictures": {"icon.media": "amber/media.png"},
+  "variants": {"ice": {"colours": {"Highlighted_Active": "#78D6FF"}, "pictures": {"icon.media": "ice/media.png"}}}
+}
+```
+
+A variant is laid over the base: what it does not name stays as in the base. Only `name` and one of `colours`,
+`pictures` or `marker` are required, so a plain colour file is a theme too. `marker` colours the focus bar, its
+arrows and light.
+
+## Make one
+
+1. Copy `sdk/examples/themes/contour/`. Its `draw.py` draws every picture with the Python standard library; change the
+   accents or the shapes, or put your own PNG files in place of its output.
+2. `nbte theme roles` prints the roles with their sizes. `nbte theme list REGISTRY.pbc` prints the colour names of a
+   registry copied from your own head unit.
+3. `nbte theme check THEME_FOLDER` reports every problem at once: an unknown role or colour, a wrong size, a missing
+   alpha channel, a file that is too large or outside the folder.
+
+More themes, with painted pictures and a script that colours their icons, are in the Themes app: `apps/themes/looks/`.
+
+### Background and cards
+
+- `background.sky` is the background above the horizon, 1440x354 RGB. Its bottom row meets the top of `background.floor`.
+- `background.floor` is the background below the horizon, 1440x186 RGB. The stock floor there stretches a strip of the
+  picture, so the installer puts in a flat shape it makes itself together with the picture.
+- `tile.card` is the skin of every home-screen card, 256x512 RGBA: the left half of a card, mirrored to the right. The
+  title bar is rows 16-87, the body rows 95-464, the card's left edge is at x 67; what is outside may hold an ornament
+  that reaches over the edge. Text and pictures are drawn over it. The Navigation card keeps its own look: it is a
+  window for the map.
+- `tile.glow` is the light at the bottom of the focused tile, 32x32 RGBA, stretched over the tile.
+- `tile.arrow` is the arrow beside the focused tile, 64x64 RGBA. `button.arrow` and `button.arrow.pressed` are the large
+  arrow at the edge of the large cards, 64x128 RGBA, pointing right; the screen mirrors it for the left side.
+- `tile.reflection` and `tile.reflection.focus` are the reflections under the tiles, 256x64 and 256x128 RGBA;
+  transparent pictures hide them.
+- `line.horizon` is the bright line of the horizon, 512x2 RGB. `line.horizon.soft`, `line.horizon.light` and
+  `background.glow` are the rest of the stock light there. Black (or transparent) pictures hide them.
+
+In the monorepo `tools/theme_previews.py` shoots the preview of every theme from the emulator's home screen.
+
+Use only pictures you drew or may redistribute. Stock BMW pictures do not belong in a theme.
+
+## Install and undo
+
+```bash
+python3 asset-tool/nbtevo_assets.py theme sdk/examples/themes/contour --variant ice
+python3 asset-tool/nbtevo_assets.py restore backups/<timestamp>
+```
+
+The theme is checked before anything is written. Each file is backed up, written, read back and compared by sha256, and
+the partition is read-only again afterwards. Only files the head unit already has are replaced. The HMI reads colours
+and pictures when it starts, so both commands show their result after a restart of the head unit.
+
+A theme installed after another one starts from the stock files again: what the new theme does not name goes back to
+stock. That needs the `backups/` folder of the earlier install on the same computer.
+
+## Choose on the head unit
+
+The Themes app (`apps/themes`) shows the looks on the iDrive screen with a preview, applies one and brings the stock
+look back, all without a computer. It reads a flat form of the theme:
+
+```bash
+cd sdk && python3 -m nbte.theme flat THEME_FOLDER --out OUT
+```
+
+Copy the files of `OUT` to `/var/opt/themes/packages/` on the head unit. `preview` in `theme.json` names the picture of
+the look (480x280); every variant may have its own. Use one of the two ways at a time: `restore` an install made with
+`asset-tool` before you use the app, and choose **Stock look** in the app before you use `asset-tool`.
+
+The themes that travel with the app are shown before an install too: on its page in the site's catalog and in its row of
+the computer's installer. Both read the title, the sentence and the preview from the package, so a theme added in
+`apps/themes/build.sh` appears there with the next build; one without a preview is left out.
+
+## Apps follow the accent
+
+`Highlighted_Active` is the accent. An app that draws its own screens reads it with `nbte/c/nbte_theme.h`:
+
+```c
+NbteColor accent = nbte_theme_accent(NBTE_RGB(255, 140, 20));   /* the app's own colour without a theme */
+```
+
+The header reads the registry of the head unit itself, so there is no second setting to keep in step, and `restore`
+brings the apps back too. Deck, EngineMon and Telegram use it. Apps built from stock lists follow without any code.

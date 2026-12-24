@@ -1,7 +1,14 @@
 """nbte.kilist: KIList payloads for the 6WB (layouts from the cluster's own parsers, meanings seen in the emulator)."""
+import os
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 from nbte import kilist
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CC = shutil.which("cc") or shutil.which("gcc") or shutil.which("clang")
 
 
 class KIList(unittest.TestCase):
@@ -98,6 +105,39 @@ class KIList(unittest.TestCase):
 
     def test_no_track_gives_the_area_back(self):
         self.assertEqual(kilist.track_messages(None), kilist.off())
+
+
+@unittest.skipUnless(CC, "no C compiler")
+class KilistHeader(unittest.TestCase):
+    """nbte/c/nbte_kilist.h builds the same hudsend arguments as this module."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.binary = os.path.join(cls.folder.name, "kilist_host")
+        subprocess.run([CC, "-std=c11", "-D_DEFAULT_SOURCE", "-D_DARWIN_C_SOURCE", "-Wall", "-Wextra", "-Werror",
+                        "-I", os.path.join(HERE, "..", "nbte", "c"), os.path.join(HERE, "kilist_host.c"),
+                        "-o", cls.binary], check=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.folder.cleanup()
+
+    def arguments(self, *words):
+        return subprocess.run([self.binary, *[os.fsencode(str(word)) for word in words]], check=True,
+                              capture_output=True, text=True).stdout.split()
+
+    def test_list_title_and_off(self):
+        rows = ["Кава", "x" * 24 + "\U0001F3B5", "Third"]
+        expected = [(kilist.INFO, kilist.info(1, "2/3", level=kilist.NO_LEVEL)),
+                    (kilist.CONTENT, kilist.content(1, [kilist.Row(text) for text in rows])),
+                    (kilist.POSITION, kilist.position(1, 2))]
+        self.assertEqual(self.arguments(kilist.VIEW_LIST, kilist.NO_LEVEL, 4, 2, "2/3", "", *rows),
+                         kilist.hudsend_command(expected).split()[3:])
+        self.assertEqual(self.arguments(kilist.VIEW_TITLE, 0, 0, 0, "Song", "Band"),
+                         kilist.hudsend_command(kilist.title(1, "Song", "Band")).split()[3:])
+        self.assertEqual(self.arguments(kilist.VIEW_OFF, 0, 4, 0, "", ""),
+                         kilist.hudsend_command(kilist.off()).split()[3:])
 
 
 if __name__ == "__main__":

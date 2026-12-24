@@ -44,6 +44,14 @@ class AppSet(unittest.TestCase):
         self.assertEqual(self.store.compose(), (self.catalog, []))
         self.assertIsNone(self.store.names())
 
+    def test_a_very_large_app_stays_out_of_the_boot_image(self):
+        write(os.path.join(self.catalog, "Huge", "engine"), "x" * (appset.LARGE_APP_BYTES + 1))
+        folder, missing = self.store.compose()
+        self.assertEqual((folder, missing), (self.store.boot, []))
+        self.assertEqual(sorted(os.listdir(folder)), ["Other", "Ours", "_emu"])
+        self.assertEqual(self.store.too_large(), ["Huge"])
+        self.assertIsNone(self.store.names())
+
     def test_saved_set_boots_exactly_the_installed_apps(self):
         names, copied = self.store.save(["Ours", "Foreign", "_emu", "..", "bad name"], self.fetch)
         self.assertEqual((names, copied), (["Foreign", "Ours"], ["Foreign"]))

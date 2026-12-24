@@ -2,6 +2,7 @@
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from nbte import png
 from nbte.emu import tiles
@@ -35,6 +36,9 @@ class ChangedSlotTests(unittest.TestCase):
         second = tiles.TILE_LEFT + tiles.TILE_PITCH + 100
         after = frame([(tiles.TILE_LEFT + 50, 200), (second, 200), (second + 40, 300)])
         self.assertEqual(tiles.changed_slot(frame(), after), 1)
+
+    def test_neighbours_cut_off_at_the_edges_are_ignored(self):
+        self.assertIsNone(tiles.changed_slot(frame(), frame([(20, 200), (1420, 200)])))
 
 
 class PickOrderTests(unittest.TestCase):
@@ -78,6 +82,13 @@ class PictureTests(unittest.TestCase):
         self.assertAlmostEqual(tiles.different_share(plain, marked, [(0, 0, 5, 1)]), 0.05 / 0.95)
         self.assertEqual(tiles.different_share(plain, marked, [(0, 0, 10, 10)]), 0.0)   # whole picture ignored
 
+    def test_a_page_of_a_long_sheet_has_to_match_by_itself(self):
+        plain = (10, 100, "rgb", bytes(3000))
+        marked = (10, 100, "rgb", bytes(1500) + b"\xff" * 30 + bytes(1470))    # one row of the sixth page
+        self.assertEqual(tiles.page_shares(plain, marked), [0.01])
+        self.assertEqual(tiles.page_shares(plain, marked, page_height=10), [0.0] * 5 + [0.1] + [0.0] * 4)
+        self.assertEqual(max(tiles.page_shares(plain, marked, [(0, 50, 10, 51)], 10)), 0.0)
+
     def test_ignored_box_is_clipped_to_the_picture(self):
         self.assertEqual(tiles.ignored_pixels(4, 2, [(2, 1, 99, 99)]), {6, 7})
 
@@ -94,6 +105,31 @@ class PictureTests(unittest.TestCase):
                         ignore=[(0, 0, 14, 8)])
             with self.assertRaises(SystemExit):
                 tiles.check(png.encode(20, 20, bytes(changed)), path, os.path.join(folder, "rejected.png"))
+
+
+class GoHomeTests(unittest.TestCase):
+    """go_home: the overview (small tiles, nothing where the title bars are) is closed with one more press."""
+
+    WIDTH, HEIGHT = 1440, 540
+
+    def screen(self, title_row):
+        pixels = bytearray(self.WIDTH * self.HEIGHT * 3)
+        at = (title_row * self.WIDTH + 200) * 3
+        pixels[at:at + 300] = b"\xff" * 300
+        return self.WIDTH, self.HEIGHT, "rgb", bytes(pixels)
+
+    def presses(self, title_row):
+        sent = []
+        with mock.patch.object(tiles, "grab", lambda scratch: self.screen(title_row)), \
+                mock.patch.object(tiles, "drive", sent.append):
+            tiles.go_home("")
+        return len(sent)
+
+    def test_main_menu_needs_one_press(self):
+        self.assertEqual(self.presses(tiles.TITLE_TOP), 1)
+
+    def test_overview_is_closed(self):
+        self.assertEqual(self.presses(180), 2)
 
 
 if __name__ == "__main__":

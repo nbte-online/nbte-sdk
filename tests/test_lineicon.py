@@ -35,11 +35,9 @@ class LineIconTest(unittest.TestCase):
                   if rows[y][x] > 0.05 and lineicon.cloud_shape(x + 0.5, y + 0.5) < DEEP]
         self.assertEqual(inside, [])
 
-    def test_swap_rb_only_moves_colour(self):
-        plain = png.decode(lineicon.icon_png("globe", colour=(255, 0, 0)))[3]
-        swapped = png.decode(lineicon.icon_png("globe", colour=(255, 0, 0), swap_rb=True))[3]
-        self.assertEqual(plain[3::4], swapped[3::4])
-        self.assertIn(b"\x00\x00\xff", {swapped[i:i + 3] for i in range(0, len(swapped), 4) if swapped[i + 3]})
+    def test_colour_is_stored_as_given(self):
+        pixels = png.decode(lineicon.icon_png("globe", colour=(255, 0, 0)))[3]
+        self.assertEqual({pixels[i:i + 3] for i in range(0, len(pixels), 4)}, {b"\xff\x00\x00"})
 
 
 if __name__ == "__main__":

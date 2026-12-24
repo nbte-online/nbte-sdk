@@ -27,7 +27,8 @@ The second prints `hudsend 0:204:000100`.
 - `nbte.hudterm` — The HUDTerminal protocol (FBlock 0x82): instances, operation and function codes, the argument
   format of [hudsend](../native/hudsend) (`INST:FKT[:OP]:HEX`)
 - `nbte.kilist` — A list on the 6WB cluster inside the rev counter (MOST FBlock 0xCA KIList): `window` (3 rows +
-  cursor), `title` (two lines of text), `off`; verified in the emulator;
+  cursor), `title` (two lines of text), `off`; verified in the emulator; the C side is
+  [nbte_kilist.h](../nbte/c/nbte_kilist.h), example [clusterlist](../examples/clusterlist/README.md);
   [playnav](https://github.com/nbte-online/nbte-playnav) shows its media list there
 - `nbte.nav` — Navigation hints: arrows, profiles 6WB / 6WB-HUD / 6WA, show/hide sequences. CLI: `dump`, `hudsend`,
   `hudsend-hide`
@@ -38,5 +39,7 @@ The second prints `hudsend 0:204:000100`.
 - [hudterm.py](../nbte/hudterm.py)
 - [iap2.py](../nbte/iap2.py)
 - [kilist.py](../nbte/kilist.py)
+- [nbte_kilist.h](../nbte/c/nbte_kilist.h)
+- [nbte_hudsend.hpp](../nbte/c/nbte_hudsend.hpp): run hudsend from an HMI plugin
 
 [SDK documentation by topic](README.md)

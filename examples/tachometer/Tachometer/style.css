@@ -1,0 +1,9 @@
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: #000; color: #fff; font: 30px sans-serif; }
+canvas { position: absolute; left: 8px; top: 8px; }
+#side { position: absolute; left: 52%; top: 24px; }
+#speed { font-size: 130px; line-height: 1; }
+.unit, #fuel { color: #aaa; margin-bottom: 14px; }
+#fuel { min-height: 36px; }
+button { font: inherit; color: inherit; background: #222; border: 3px solid #555; padding: 10px 24px; }
+button:focus { border-color: #ff9d00; outline: none; }

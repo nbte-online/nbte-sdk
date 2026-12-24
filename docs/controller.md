@@ -33,14 +33,17 @@ child state it acts as Back).
 
 - `controllerPatch(handler, log)` finds both GOT slots by walking the ELF in memory (header at `0x100000`,
   `PT_DYNAMIC`, `DT_JMPREL`/`DT_PLTRELSZ`/`DT_SYMTAB`/`DT_STRTAB`, symbol name). Nothing is hard-coded: when the
-  magic, a table or a name does not match, nothing changes and it returns -1. Each slot gets our wrapper; the
-  wrapper calls the value the slot held before (libhmicom, or a wrapper of the emulator's preload) and, for a
-  `CHmiControllerEvent`, calls `handler(key, pressed)`. Events are only observed: never changed or swallowed.
+  magic, a table or a name does not match, nothing changes and it returns -1. Each slot gets a small stub that jumps
+  to our wrapper; the wrapper calls the value the slot held before (libhmicom, the stub of another plugin, or a
+  wrapper of the emulator's preload) and, for a `CHmiControllerEvent`, calls `handler(key, pressed)`. Events are only
+  observed: never changed or swallowed.
 - The write is one aligned word store. If the segment is not writable (or under `PT_GNU_RELRO`), the page is
   remapped from a RAM file as in `nbte_tilestate.hpp`. Returns 0 = patched, -1 = other firmware, -2 = write failed.
-- `controllerUnpatch()` (in the plugin's finalize) puts the old values back, only where a slot still holds our
-  wrapper, then waits up to 0.2 s for calls in flight. Without it an unloaded plugin (`nbtdev --hot`) leaves the HMI
-  calling freed code.
+- Several plugins may hook the keys at once and be unloaded in any order. The stub lies on a page of its own that
+  stays mapped when the plugin goes, so a plugin that hooked later can go on calling it.
+- `controllerUnpatch()` (in the plugin's finalize) takes our wrapper out: a slot that still holds our stub gets its
+  old value back, a stub under another plugin's passes every call on. Then it waits up to 0.2 s for calls in flight.
+  Without it an unloaded plugin (`nbtdev --hot`) leaves the HMI calling freed code.
 - `controllerReady()`: call `controllerPatch` only once it is true (the Telegram plugin checks it from its 1 s
   timer). On a car it is always true. In the emulator the controller preload turns the bench key panel on only when
   its own wrapper is called straight from the HMI; with our wrapper in between the panel would stay off and the HMI
@@ -56,4 +59,4 @@ child state it acts as Back).
 
 - A `pop` that blocks inside libhmicom while the plugin is unloaded returns into freed code. The wait in
   `controllerUnpatch` covers short calls only.
-- If something else wraps the slot after us, unpatch leaves the slot alone (and our wrapper stays in its chain).
+- Every load that hooked the keys leaves one 4 KB page behind.

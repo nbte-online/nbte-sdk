@@ -14,6 +14,10 @@ In [Minimal.xml](../examples/minimal/res/Minimal.xml), `hmiStates` holds the scr
 NBTE_OPEN_SCREEN(nbte::app(), 60)
 ```
 
+An event whose target is a child state (one with `parentId`) does nothing, without a log line, until its parent
+state has been shown once since the HMI started. Open the parent first and trigger the child's event when the parent
+is on the screen. States directly under the app's main state open at once.
+
 From `sdk/` run `nbte statepreview examples/minimal/res/Minimal.xml --state 20`.
 Only the initial view is estimated. Lists take one placeholder row. Runtime models, scrolling and artwork are
 absent. Without the optional image library you get a text outline.

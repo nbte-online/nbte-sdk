@@ -42,9 +42,19 @@ and sends it with `updateModel(id, Image)`.
 
 - **Pros:** proven on the car (HeroSwap). No extra process, no LayerManager. The HMI's popups stay on top and the
   screen stays a native one.
-- **Cons:** every frame goes through a Parcel and the HMI decodes the PNG on its own thread. Practical rate is a
-  few frames a second for a part of the screen, so this route cannot animate. A full-screen stored PNG is 1.5 MB:
-  always give the encoder its work buffer.
+- **Cons:** every frame goes through a Parcel and the HMI decodes the PNG on its own thread. A full-screen stored PNG is 1.5 MB:
+  always give the encoder its work buffer. This route cannot animate; HMI CPU time in the emulator (idle 5 %, UiLab's
+  Canvas lab, 2026-12-23):
+
+  | Picture | 1 a second | 2 a second | 5 a second | 10 a second |
+  |---|---|---|---|---|
+  | 300x200, 25 KB | 9 % | - | 29 % | 52 % |
+  | 1000x420, 52 KB | 23 % | 42 % | - | - |
+
+  Stay at 5 a second for a small part and 1 a second for a large one. Never send faster than every 100 ms: at 50 ms
+  the emulated unit stopped answering altogether.
+- **Memory:** `nbte::showPng` hands the HMI a copy and frees its own. Before 2026-12-23 it left one PNG behind on
+  every call; an app built with an older SDK has to be rebuilt.
 - **Use for:** a picture, a chart or a slow gauge inside a native screen.
 
 ### App view: own window, HMI-managed (`nbte_appview`, NBT-218)
@@ -158,7 +168,8 @@ repository or a package.
 
 ## In the emulator
 
-The emulator has no LayerManager. Our windows show only when the program runs with
-`BDFS_SCREEN_LIB=<Plugins>/_emu/sidecar-wrap.so`; then `http://127.0.0.1:8780/api/hmi/frame` returns that window
+The emulator has no LayerManager. Our windows show through a wrapper of the Screen library,
+`<Plugins>/_emu/sidecar-wrap.so`: `nbte_screen` and `nbte_overlay` take it by themselves when the file is there (a car
+never has it; `BDFS_SCREEN_LIB` names another library). Then `http://127.0.0.1:8780/api/hmi/frame` returns that window
 (its size in `X-Frame-W`/`X-Frame-H`), not the HMI. Check the logic there (run file, focus, page, CPU) and leave
 the layer composition to the car. Host tests draw to PNG: every app's `tests/` saves its frames.

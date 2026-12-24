@@ -45,6 +45,11 @@ class PngTests(unittest.TestCase):
         pixels = bytes(range(3 * 2 * 4))
         self.assertEqual(png.decode(png.encode(3, 2, pixels, "rgba")), (3, 2, "rgba", pixels))
 
+    def test_grey_modes_survive_a_round_trip(self):
+        for mode, channels in (("gray", 1), ("graya", 2)):
+            pixels = bytes(range(6 * channels))
+            self.assertEqual(png.decode(png.encode(3, 2, pixels, mode)), (3, 2, mode, pixels))
+
     def test_decode_every_filter(self):
         # 2 x 5 RGB, one scanline per filter type, each line encoding the same pixels (10, 20, 30) (40, 60, 80)
         lines = [

@@ -13,7 +13,7 @@ def length_delimited(number, payload):
 
 
 def colour_entry(name, rgba):
-    """A registry entry with a plain colour (field 3: alpha, red, green, blue)."""
+    """A registry entry with a plain colour (field 3: alpha, blue, green, red)."""
     key = length_delimited(1, length_delimited(2, name.encode()))
     return length_delimited(1, key + b"\x10\x00" + b"\x1d" + theme.colour_bytes(rgba))
 
@@ -37,6 +37,10 @@ class ThemeTest(unittest.TestCase):
         listed = [(name, theme.colour_at(REGISTRY, offset)) for name, offset in theme.entries(REGISTRY)]
         self.assertEqual(listed, [("Highlighted_Active", "#FF9D00FF"), ("Status_Time_Active/1", "#FFFFFFFF"),
                                   ("Status_Time_Active/2", "#AAB8BDFF"), ("Focusable_Active", "#FFFFFFFF")])
+
+    def test_the_file_holds_alpha_blue_green_red(self):
+        self.assertEqual(theme.colour_bytes(0x11223344), b"\x44\x33\x22\x11")
+        self.assertEqual(theme.colour_at(b"\x44\x33\x22\x11", 0), "#11223344")
 
     def test_apply_changes_only_the_colour_bytes(self):
         patched, applied, missing = theme.apply_theme(

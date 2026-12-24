@@ -27,7 +27,8 @@ python3 -m nbte.nav hudsend-hide 6wa
 - `nbte.hudterm` — Протокол HUDTerminal (FBlock 0x82): інстанси, коди операцій і функцій, формат аргументів
   [hudsend](../native/hudsend) (`INST:FKT[:OP]:HEX`)
 - `nbte.kilist` — Список на приборці 6WB всередині тахометра (MOST FBlock 0xCA KIList): `window` (3 рядки + курсор),
-  `title` (два рядки тексту), `off`; перевірено в емуляторі; [playnav](https://github.com/nbte-online/nbte-playnav)
+  `title` (два рядки тексту), `off`; перевірено в емуляторі; для C є [nbte_kilist.h](../nbte/c/nbte_kilist.h),
+  приклад [clusterlist](../examples/clusterlist/README.uk.md); [playnav](https://github.com/nbte-online/nbte-playnav)
   показує там свій медіасписок
 - `nbte.nav` — Підказки навігації: стрілки, профілі 6WB / 6WB-HUD / 6WA, послідовності show/hide. CLI: `dump`,
   `hudsend`, `hudsend-hide`
@@ -38,5 +39,7 @@ python3 -m nbte.nav hudsend-hide 6wa
 - [hudterm.py](../nbte/hudterm.py)
 - [iap2.py](../nbte/iap2.py)
 - [kilist.py](../nbte/kilist.py)
+- [nbte_kilist.h](../nbte/c/nbte_kilist.h)
+- [nbte_hudsend.hpp](../nbte/c/nbte_hudsend.hpp): запуск hudsend із плагіна HMI
 
 [Документація SDK за темами](README.uk.md)

@@ -27,12 +27,6 @@ class ChromeIconTest(unittest.TestCase):
         self.assertGreater(chromeicon.shadow(100, 182), 0.5)
         self.assertEqual(chromeicon.shadow(100, 20), 0.0)
 
-    def test_swap_rb_exchanges_red_and_blue(self):
-        plain = png.decode(chromeicon.picture_png("apps", SMALL))[3]
-        swapped = png.decode(chromeicon.picture_png("apps", SMALL, swap_rb=True))[3]
-        self.assertEqual(plain[0::4], swapped[2::4])
-        self.assertEqual(plain[1::4], swapped[1::4])
-
 
 if __name__ == "__main__":
     unittest.main()

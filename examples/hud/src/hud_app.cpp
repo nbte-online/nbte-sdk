@@ -1,13 +1,12 @@
-// hud_app.cpp - Build with ./build.sh. Show a fixed 6WB HUD hint and poll hudsend on the app thread.
-#include "nbte_plugin.hpp"
+// hud_app.cpp - Build with ./build.sh. Show a fixed 6WB HUD hint with hudsend (nbte_hudsend.hpp).
+#include "nbte_hudsend.hpp"
 #include "nbte_apps.hpp"
 
 namespace {
 const unsigned kActShow = 2811;
 const unsigned kActHide = 2812;
 const unsigned kModelStatus = 2831;
-nbte::Timer g_poll;
-int g_pid = -1;
+nbte::HudSend g_send;
 bool g_hidePending;
 bool sendHint(bool show);
 
@@ -21,54 +20,14 @@ char g_show[][96] = {
 };
 char g_hide[] = "2:204:001700";
 
-int launch(char** args) {
-    const char* roots[] = {"/var/opt/hmi/data/ID5/Plugins", "/opt/hmi/ID5/data/rw/Plugins",
-                           "/fs/sda0/opt/hmi/ID5/data/rw/Plugins"};
-    char path[160];
-    for (const char* root : roots) {
-        snprintf(path, sizeof path, "%s/Hud/hudsend", root);
-        if (access(path, F_OK) != 0) continue;
-        int sink = open("/dev/null", O_RDWR);
-        if (sink < 0) return -1;
-        int streams[] = {sink, sink, sink};
-        qm_inheritance child = {};
-        child.flags = QM_SPAWN_SETGROUP | QM_SPAWN_SETSIGDEF | QM_SPAWN_SETSIGMASK;
-        child.pgroup = QM_SPAWN_NEWPGROUP;
-        child.sigdefault[0] = child.sigdefault[1] = ~0ul;
-        char libs[] = "LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib", stack[96];
-        args[0] = path;
-        char* environment[] = {libs, 0, 0};
-        // Use the same network stack as the HMI.
-        const char* sock = getenv("SOCK");
-        if (sock && *sock) {
-            snprintf(stack, sizeof stack, "SOCK=%s", sock);
-            environment[1] = stack;
-        }
-        int pid = spawn(path, 3, streams, &child, args, environment);
-        close(sink);
-        return pid;
-    }
-    return -1;
+void status(const char* text) {
+    char line[64];
+    snprintf(line, sizeof line, "hudsend: %s", text);
+    nbte::app()->updateModel(kModelStatus, line);
 }
 
-void pollExit() {
-    int status;
-    int result = waitpid(g_pid, &status, QM_WNOHANG);
-    if (result == 0 || (result < 0 && qm_errno == 4)) { // EINTR
-        g_poll.start(nbte::app(), 100, &pollExit);
-        return;
-    }
-    g_pid = -1;
-    // HmiMain3D reaps its children itself, so waitpid usually ends with ECHILD (10): the child has finished,
-    // but its exit code is gone. A plugin that needs the result must read it another way (a file, nbus).
-    const char* text = (result < 0 && qm_errno == 10) ? "hudsend: finished" : "hudsend: wait failed";
-    if (result > 0) {
-        const char* labels[] = {"hudsend: 0 OK", "hudsend: 1 error answer", "hudsend: 2 setup failed",
-                                "hudsend: 3 timeout"};
-        unsigned code = (status >> 8) & 0xff;
-        text = (status & 0x7f) ? "hudsend: interrupted" : code < 4 ? labels[code] : "hudsend: unknown exit";
-    }
-    nbte::app()->updateModel(kModelStatus, text);
+void done(const char* result) {
+    status(result);
     if (g_hidePending) {
         g_hidePending = false;
         sendHint(false);
@@ -76,32 +35,30 @@ void pollExit() {
 }
 
 bool sendHint(bool show) {
-    // Keep batches in order. Even if the screen closes, poll until the child is reaped.
-    if (g_pid > 0) {
+    // Keep batches in order: Hide pressed while the arrow is still going out waits for it.
+    if (g_send.busy()) {
         if (!show) g_hidePending = true;
         return true;
     }
-    char* args[sizeof g_show / sizeof g_show[0] + 2] = {};
-    int next = 1;
+    char* messages[nbte::HudSend::kMaxMessages];
+    int count = 0;
     if (show) {
-        for (auto& message : g_show) args[next++] = message;
+        for (auto& message : g_show) messages[count++] = message;
     } else {
-        args[next++] = g_hide;
+        messages[count++] = g_hide;
     }
-    g_pid = launch(args);
-    nbte::app()->updateModel(kModelStatus, g_pid > 0 ? "hudsend: running" : "hudsend: launch failed");
-    if (g_pid > 0) pollExit();
+    status(g_send.start(messages, count, 0, &done) ? "running" : "launch failed");
     return true;
 }
 
 bool start(bmw::PluginApp* app) {
     nbte::onAction(app, kActShow, [](const bmw::Parcel&) { return sendHint(true); });
     nbte::onAction(app, kActHide, [](const bmw::Parcel&) { return sendHint(false); });
-    app->updateModel(kModelStatus, "hudsend: -");
+    status("-");
     return true;
 }
 
-void finalize(bmw::PluginApp*) { g_poll.stop(); }
+void finalize(bmw::PluginApp*) { g_send.stop(); }
 } // namespace
 
 NBTE_OPEN_SCREEN(nbte::app(), 2860)

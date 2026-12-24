@@ -46,6 +46,7 @@ python3 -m nbte.nav hudsend right 150 m 6wa  # command line for the head unit: a
 - [Read vehicle data and exchange messages over nbus](docs/car-data.md)
 - [Show navigation and media on the HUD and cluster](docs/hud-and-cluster.md)
 - [Test on the host and in the emulator](docs/emulator-and-tools.md)
+- [Write a web app: a page, a script and car data](docs/web-apps.md)
 
 ## Minimal application
 

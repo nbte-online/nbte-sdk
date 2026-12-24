@@ -44,6 +44,7 @@ python3 -m nbte.nav hudsend right 150 m 6wa  # command line for the head unit: a
 - [Дані авто й обмін повідомленнями через nbus](docs/car-data.uk.md)
 - [Навігація та медіа на HUD і панелі приладів](docs/hud-and-cluster.uk.md)
 - [Перевірки на комп’ютері та в емуляторі](docs/emulator-and-tools.uk.md)
+- [Вебзастосунок: сторінка, скрипт і дані авто](docs/web-apps.uk.md)
 
 ## Мінімальний застосунок
 

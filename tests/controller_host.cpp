@@ -86,7 +86,22 @@ static void event_cases() {
     printf("wrapper %d %d %d %u %u %u %d\n", a == event, b == timer, c == 0, calls, last_key, last_pressed, s.busy);
 }
 
+/* Two plugins' stubs at 0x1000 and 0x1010, the firmware's function below them at 0x2000. */
+static nbte::ControllerStub stubs[3];
+
+static const nbte::ControllerStub* stub_at(unsigned address) {
+    return address == 0x1000 ? &stubs[0] : address == 0x1010 ? &stubs[1] : &stubs[2];
+}
+
+static void stub_cases() {
+    for (int i = 0; i < 2; i++) stubs[i].jump = nbte::kControllerJump, stubs[i].magic = nbte::kControllerMagic;
+    stubs[0].before = 0x1010, stubs[1].before = 0x2000;
+    printf("under %x %x %x %x\n", nbte::controllerUnder(0x1000, &stub_at), nbte::controllerUnder(0x1010, &stub_at),
+           nbte::controllerUnder(0x2000, &stub_at), nbte::controllerUnder(0, &stub_at));
+}
+
 int main() {
+    stub_cases();
     elf_cases();
     event_cases();
     return 0;

@@ -1,6 +1,7 @@
 /* nbte_overlay.c - see nbte_overlay.h. Runs LayerManagerControl through system(): a renderer process, not HmiMain3D. */
 #include "nbte_overlay.h"
 #include "qnxmini.h"
+#include "nbte_screen_library.h"
 
 #ifndef QNX_TARGET
 #include <sys/wait.h>
@@ -156,8 +157,8 @@ int nbte_overlay_open(NbteOverlay *o, int surface, int w, int h, const char *sel
     o->surface = surface; o->w = w; o->h = h; o->area_top = -1;
     snprintf(o->self, sizeof o->self, "%s", self ? self : "");
     snprintf(o->restore_path, sizeof o->restore_path, "/dev/shmem/nbte-overlay-%d.restore", surface);
-    const char *wrapper = getenv("BDFS_SCREEN_LIB");
-    if (wrapper && *wrapper) {
+    const char *wrapper = nbte_screen_library();
+    if (wrapper) {
         printf("nbte_overlay: %s shows the window itself (emulator): LayerManager left alone\n", wrapper);
         return -1;
     }
