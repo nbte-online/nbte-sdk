@@ -18,6 +18,8 @@
   будь-який застосунок (з містом із карти).
 - `nbte_drive.h`, `nbte_drive_cds.hpp` — Режим руху (COMFORT / SPORT / ECO PRO) у RAM (`/dev/shmem/nbte/drive`), той
   самий підхід.
+- `nbte_vehicle.h`, `nbte_vehicle_cds.hpp` — Пальне, запас ходу й пробіг у RAM (`/dev/shmem/nbte/vehicle`), той самий
+  підхід. Пробіг (`driving.odometer`) ще не перевірено в машині: емулятор його не надсилає.
 - **Дані авто** — 6WB PDU-слоти (годинник, одометр, температура, передача), 236 вхідних повідомлень приборки,
   GPS-позиція з HU, OBD через шлюз (тільки читання) — [rcbridge](https://github.com/nbte-online/nbte-rcbridge) (OBD
   через шлюз), [rcdash](https://github.com/nbte-online/nbte-rcdash) (дані RaceChrono на плитці),
@@ -74,6 +76,8 @@ NetLink як залежність і окремо показує «потріб�
 - [c/nbte_gps_cds.hpp](../nbte/c/nbte_gps_cds.hpp)
 - [c/nbte_drive.h](../nbte/c/nbte_drive.h)
 - [c/nbte_drive_cds.hpp](../nbte/c/nbte_drive_cds.hpp)
+- [c/nbte_vehicle.h](../nbte/c/nbte_vehicle.h)
+- [c/nbte_vehicle_cds.hpp](../nbte/c/nbte_vehicle_cds.hpp)
 - [bus.py](../nbte/bus.py)
 - [c/nbte_bus.hpp](../nbte/c/nbte_bus.hpp)
 

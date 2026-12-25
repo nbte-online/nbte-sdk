@@ -17,6 +17,8 @@ Weather rounds to two decimal places in `apps/weather/src/weatherd.c` after a su
   any app reads (with the map's town).
 - `nbte_drive.h`, `nbte_drive_cds.hpp` — The driving mode (COMFORT / SPORT / ECO PRO) in RAM
   (`/dev/shmem/nbte/drive`), same pattern.
+- `nbte_vehicle.h`, `nbte_vehicle_cds.hpp` — Fuel, range and mileage in RAM (`/dev/shmem/nbte/vehicle`), same pattern.
+  The mileage (`driving.odometer`) is not yet checked on a car: the emulator never sends it.
 - **Vehicle data** — 6WB PDU slots (clock, odometer, temperature, gear), 236 incoming cluster messages, GPS position
   from the head unit, OBD through the gateway (read-only) — [rcbridge](https://github.com/nbte-online/nbte-rcbridge)
   (OBD through the gateway), [rcdash](https://github.com/nbte-online/nbte-rcdash) (RaceChrono data on a tile),
@@ -72,6 +74,8 @@ publishes `{"online","stack","dns","local_ip","public_ip","ts"}`. Weather takes 
 - [c/nbte_gps_cds.hpp](../nbte/c/nbte_gps_cds.hpp)
 - [c/nbte_drive.h](../nbte/c/nbte_drive.h)
 - [c/nbte_drive_cds.hpp](../nbte/c/nbte_drive_cds.hpp)
+- [c/nbte_vehicle.h](../nbte/c/nbte_vehicle.h)
+- [c/nbte_vehicle_cds.hpp](../nbte/c/nbte_vehicle_cds.hpp)
 - [bus.py](../nbte/bus.py)
 - [c/nbte_bus.hpp](../nbte/c/nbte_bus.hpp)
 
