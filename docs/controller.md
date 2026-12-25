@@ -53,10 +53,13 @@ child state it acts as Back).
 - In the chat (child) state the HMI may also deliver the press as its own action: take it in one place only (the
   Telegram plugin ignores the action while the hook is in), or one press counts twice.
 - The handler runs on the HMI thread that pops the event: keep it short (write to a pipe).
+- `controllerPatch(handler, log, idle)` also calls `idle(queue)` on each thread before it waits for its next event. That
+  is the way to run a short job on the HMI's own threads, for example on the one that draws: there
+  `eglGetCurrentContext()` is not null. `controllerWake(queue)` wakes a waiting thread, `controllerWake()` all seen.
 - Host test: `sdk/tests/test_controller.py` (fake ELF image, fake events, the wrapper).
 
 ## Known limits
 
-- A `pop` that blocks inside libhmicom while the plugin is unloaded returns into freed code. The wait in
-  `controllerUnpatch` covers short calls only.
+- `controllerUnpatch` wakes every waiting `pop` and waits up to 0.2 s until all of them have left our code. A thread that
+  takes longer would still return into freed code.
 - Every load that hooked the keys leaves one 4 KB page behind.

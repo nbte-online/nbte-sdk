@@ -25,6 +25,9 @@ ConnectedDrive. Restarting HMI discards the patch. Taps still use the original c
 For one pad see [Home screen](home-screen.md).
 
 `nbte::findObjects` scans writable heap mappings for vtable pointers. Scan once and check `objectAlive` before reuse.
+A scan takes 1.1 to 1.5 seconds in the emulator, so never run it on the HMI thread. It copies the memory through
+`/proc/self/as`: a heap page freed by another thread during the scan is skipped, where a direct read would crash
+the whole HMI.
 
 ## Source files
 

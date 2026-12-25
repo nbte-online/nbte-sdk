@@ -68,6 +68,17 @@ static unsigned last_key, last_pressed, calls;
 static void* fake_pop(void* queue, unsigned arg) { return arg ? queue : 0; }
 static void on_key(unsigned key, unsigned pressed) { last_key = key, last_pressed = pressed, calls++; }
 
+static unsigned idles, idles_at_pop;
+static void* idle_queue;
+
+static void on_idle(void* queue) { idles++, idle_queue = queue; }
+
+/* Returns an event only when `idle` ran before it. */
+static void* pop_after_idle(void* queue, unsigned) {
+    idles_at_pop = idles;
+    return idles_at_pop == 1 ? queue : 0;
+}
+
 static void event_cases() {
     void** vptr = vt + 1;
     void** vptr_other = vt_other + 1;
@@ -84,6 +95,10 @@ static void event_cases() {
     void* b = nbte::controllerPop<1>(timer, 1);
     void* c = nbte::controllerPop<1>(event, 0);
     printf("wrapper %d %d %d %u %u %u %d\n", a == event, b == timer, c == 0, calls, last_key, last_pressed, s.busy);
+    s.handler = 0, s.idle = &on_idle, s.before[1] = &pop_after_idle;
+    nbte::controllerPop<1>(event, 1);
+    bool each_once = s.queues[0] == event && s.queues[1] == timer && !s.queues[2];
+    printf("idle %u %u %d %d %u\n", idles, idles_at_pop, idle_queue == event, each_once, calls);
 }
 
 /* Two plugins' stubs at 0x1000 and 0x1010, the firmware's function below them at 0x2000. */
