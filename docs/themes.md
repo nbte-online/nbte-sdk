@@ -86,7 +86,8 @@ python3 asset-tool/nbtevo_assets.py restore backups/<timestamp>
 
 The theme is checked before anything is written. Each file is backed up, written, read back and compared by sha256, and
 the partition is read-only again afterwards. Only files the head unit already has are replaced. The HMI reads colours
-and pictures when it starts, so both commands show their result after a restart of the head unit.
+and pictures when it starts, so both commands show their result after a restart of the head unit. The Themes app on
+the unit also changes the running menus.
 
 A theme installed after another one starts from the stock files again: what the new theme does not name goes back to
 stock. That needs the `backups/` folder of the earlier install on the same computer.

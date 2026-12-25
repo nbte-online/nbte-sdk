@@ -29,6 +29,8 @@ A scan takes 1.1 to 1.5 seconds in the emulator, so never run it on the HMI thre
 `/proc/self/as`: a heap page freed by another thread during the scan is skipped, where a direct read would crash
 the whole HMI.
 
+`nbte::scanMemory` is the same walk for your own search: `visit.see(words, address)` gets every chunk, `false` ends it.
+
 ## Source files
 
 - [c/nbte_hmithread.hpp](../nbte/c/nbte_hmithread.hpp)
