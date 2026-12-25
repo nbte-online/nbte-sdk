@@ -10,16 +10,20 @@
 {
   "name": "Contour",
   "version": "1.0",
-  "about": "Thin line icons with one accent colour.",
+  "about": "Thin lines with one accent colour.",
   "marker": "#FFB000",
   "colours": {"Highlighted_Active": "#FFB000"},
-  "pictures": {"icon.media": "amber/media.png"},
-  "variants": {"ice": {"colours": {"Highlighted_Active": "#78D6FF"}, "pictures": {"icon.media": "ice/media.png"}}}
+  "pictures": {"icon.media": "#FFB000", "picture.cover": "amber/cover.png"},
+  "variants": {"ice": {"colours": {"Highlighted_Active": "#78D6FF"}, "pictures": {"icon.media": "#78D6FF"}}}
 }
 ```
 
 Варіант накладається на основу: чого він не називає, те лишається з основи. Обов'язкові лише `name` і одне з `colours`,
 `pictures` чи `marker`, тож звичайний файл кольорів — теж тема. `marker` фарбує смужку фокуса, її стрілки й світло.
+
+Картинка — це файл або колір. Якщо дано колір, інсталятор бере картинку самого блока й фарбує її: колір множиться на
+яскравість кожного пікселя, прозорість лишається. Для маленьких значків біля назв це найкращий вибір: форма лишається
+звичною для водія, і жодна картинка BMW не подорожує з темою. Працює для всіх ролей, крім двох фонів.
 
 ## Як зробити свою
 
@@ -30,7 +34,7 @@
 3. `nbte theme check THEME_FOLDER` повідомляє про всі проблеми одразу: невідома роль чи колір, не той розмір, немає
    альфа-каналу, файл завеликий або лежить поза текою.
 
-Ще теми, з мальованими картинками і скриптом, який фарбує їхні значки, лежать у застосунку Themes: `apps/themes/looks/`.
+Ще теми, з мальованими картинками, лежать у застосунку Themes: `apps/themes/looks/`.
 
 ### Фон і картки
 
@@ -75,7 +79,8 @@ python3 asset-tool/nbtevo_assets.py restore backups/<timestamp>
 cd sdk && python3 -m nbte.theme flat THEME_FOLDER --out OUT
 ```
 
-Скопіюйте файли з `OUT` у `/var/opt/themes/packages/` на блоці. `preview` у `theme.json` називає картинку теми
+Скопіюйте файли з `OUT` у `/var/opt/themes/packages/` на блоці: список для кожного варіанта, прев'ю, а решта картинок
+разом в одному tar (Deck встановлює щонайбільше 128 файлів застосунку). `preview` у `theme.json` називає картинку теми
 (480x280); кожен варіант може мати свою. Користуйтеся лише одним зі способів одночасно: перед застосунком зробіть
 `restore` того, що встановлено через `asset-tool`, а перед `asset-tool` виберіть у застосунку **Stock look**.
 

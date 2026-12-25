@@ -1,6 +1,7 @@
 """Host tests of nbte.theme_package: reading, validating and resolving a theme folder."""
 import json
 import os
+import tarfile
 import tempfile
 import unittest
 
@@ -59,11 +60,15 @@ class ThemePackageTest(unittest.TestCase):
         out = os.path.join(self.folder, "out")
         self.assertEqual(theme.main(["flat", self.folder, "--out", out]), 0)
         self.assertEqual(sorted(os.listdir(out)),
-                         ["big-amber--" + name for name in ("base.theme", "media.png", "red.png", "red.theme")])
+                         ["big-amber--" + name for name in ("base.theme", "pictures.tar", "red.theme")])
         with open(os.path.join(out, "big-amber--red.theme"), encoding="utf-8") as handle:
             lines = [line.rstrip("\n").split("\t") for line in handle]
         self.assertEqual(lines, [["title", "Big Amber red"], ["about", "two lines"], ["colour", "A", "#FFB000FF"],
-                                 ["picture", theme_package.ROLES["icon.media"].tail, "big-amber--red.png"]])
+                                 ["pack", "big-amber--pictures.tar"],
+                                 ["picture", theme_package.ROLES["icon.media"].tail, "red.png"]])
+        with tarfile.open(os.path.join(out, "big-amber--pictures.tar")) as archive:
+            self.assertEqual(archive.getnames(), ["media.png", "red.png"])
+            self.assertEqual(archive.extractfile("red.png").read(), picture(63, 54))
 
     def test_a_long_name_stays_installable(self):
         """The installer takes names of up to 31 characters; two long paths must still get two names."""
@@ -102,6 +107,22 @@ class ThemePackageTest(unittest.TestCase):
         kept = theme_package.stored("tile.card", shown)
         self.assertEqual(png.decode(kept), (1, 1, "rgba", bytes((100, 20, 0, 200))))
         self.assertEqual(theme_package.stored("tile.arrow", shown), shown)
+
+    def test_a_colour_paints_the_picture_of_the_unit(self):
+        self.assertEqual(self.problems(name="A", pictures={"icon.media": "#FF8000"}), [])
+        self.assertTrue(self.problems(name="A", pictures={"icon.media": "#FF80"}))
+        self.assertTrue(self.problems(name="A", pictures={"background.sky": "#FF8000"}))
+        stock = png.encode(2, 1, bytes([255, 10, 51, 200]), "graya")
+        self.assertEqual(png.decode(theme_package.tinted(stock, "#FF8000")),
+                         (2, 1, "rgba", bytes([255, 128, 0, 10, 51, 25, 0, 200])))
+
+    def test_a_theme_of_colours_has_no_tar(self):
+        out = os.path.join(self.folder, "flat")
+        os.makedirs(out)
+        names = theme_package.write_flat({"name": "A", "pictures": {"icon.media": "#FF8000"}}, self.folder, out)
+        self.assertEqual(names, ["a--base.theme"])
+        with open(os.path.join(out, names[0]), encoding="utf-8") as flat:
+            self.assertIn("tint\t%s\t#FF8000FF\n" % theme_package.ROLES["icon.media"].tail, flat.read())
 
     def test_the_examples_are_valid(self):
         examples = os.path.join(SDK, "examples", "themes")

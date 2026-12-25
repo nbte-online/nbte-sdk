@@ -40,6 +40,12 @@ caller can open an app with `nbte::openApp("Name")`. The SDK examples are listed
 Example and checks: [apps-menu](https://github.com/nbte-online/nbte-apps-menu). Verified in the emulator only, not
 yet on a car.
 
+An app that must also open on a unit without `Apps` (Themes does) hooks its entry to the ConnectedDrive apps menu
+(`insertAfterFocusID="7514" insertStateID="50"`, an icon from `nbte.lineicon`), calls
+`nbte::showEntryWithoutApps(app, 1)` in its start function (1 is the id of its `<entryButton>`) and names `apps-menu`
+in `optional=`, not in `requires=`. The row is shown only while `Apps` is not installed; it is decided at the start of
+the HMI.
+
 ## Source files
 
 - [c/qnx-build.sh](../nbte/c/qnx-build.sh)

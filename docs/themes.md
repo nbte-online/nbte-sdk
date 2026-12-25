@@ -10,17 +10,22 @@ size and how the roles were found: [theme-roles.md](../../docs/theme-roles.md).
 {
   "name": "Contour",
   "version": "1.0",
-  "about": "Thin line icons with one accent colour.",
+  "about": "Thin lines with one accent colour.",
   "marker": "#FFB000",
   "colours": {"Highlighted_Active": "#FFB000"},
-  "pictures": {"icon.media": "amber/media.png"},
-  "variants": {"ice": {"colours": {"Highlighted_Active": "#78D6FF"}, "pictures": {"icon.media": "ice/media.png"}}}
+  "pictures": {"icon.media": "#FFB000", "picture.cover": "amber/cover.png"},
+  "variants": {"ice": {"colours": {"Highlighted_Active": "#78D6FF"}, "pictures": {"icon.media": "#78D6FF"}}}
 }
 ```
 
 A variant is laid over the base: what it does not name stays as in the base. Only `name` and one of `colours`,
 `pictures` or `marker` are required, so a plain colour file is a theme too. `marker` colours the focus bar, its
 arrows and light.
+
+A picture is a file, or a colour. With a colour the installer takes the unit's own picture and paints it: the colour is
+multiplied by the lightness of each pixel, the transparency stays. That is the best choice for the small icons beside
+the titles: they keep the shapes the driver knows, and no BMW picture travels with the theme. It works for every role
+except the two backgrounds.
 
 ## Make one
 
@@ -31,11 +36,12 @@ arrows and light.
 3. `nbte theme check THEME_FOLDER` reports every problem at once: an unknown role or colour, a wrong size, a missing
    alpha channel, a file that is too large or outside the folder.
 
-More themes, with painted pictures and a script that colours their icons, are in the Themes app: `apps/themes/looks/`.
+More themes, with painted pictures, are in the Themes app: `apps/themes/looks/`.
 
 ### Background and cards
 
-- `background.sky` is the background above the horizon, 1440x354 RGB. Its bottom row meets the top of `background.floor`.
+- `background.sky` is the background above the horizon, 1440x354 RGB. Its bottom row meets the top of
+  `background.floor`.
 - `background.floor` is the background below the horizon, 1440x186 RGB. The stock floor there stretches a strip of the
   picture, so the installer puts in a flat shape it makes itself together with the picture.
 - `tile.card` is the skin of every home-screen card, 256x512 RGBA: the left half of a card, mirrored to the right. The
@@ -77,9 +83,10 @@ look back, all without a computer. It reads a flat form of the theme:
 cd sdk && python3 -m nbte.theme flat THEME_FOLDER --out OUT
 ```
 
-Copy the files of `OUT` to `/var/opt/themes/packages/` on the head unit. `preview` in `theme.json` names the picture of
-the look (480x280); every variant may have its own. Use one of the two ways at a time: `restore` an install made with
-`asset-tool` before you use the app, and choose **Stock look** in the app before you use `asset-tool`.
+Copy the files of `OUT` to `/var/opt/themes/packages/` on the head unit: a list for each variant, the previews, and all
+other pictures together in one tar (Deck installs at most 128 files of an app). `preview` in `theme.json` names the
+picture of the look (480x280); every variant may have its own. Use one of the two ways at a time: `restore` an install
+made with `asset-tool` before you use the app, and choose **Stock look** in the app before you use `asset-tool`.
 
 The themes that travel with the app are shown before an install too: on its page in the site's catalog and in its row of
 the computer's installer. Both read the title, the sentence and the preview from the package, so a theme added in
