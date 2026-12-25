@@ -146,8 +146,9 @@ int spellerRun() {
     /* OK may close the field and open the next one: look at it again before each key */
     while (unsigned* field = g_spellerField) {
         if (field[0] != kSpellerMatch && field[0] != kSpellerDial) break;
-        unsigned unit = spellerLocked(field) ? 0 : spellerTake(g_spellerQueue);
-        if (!unit) break;
+        if (spellerLocked(field)) break;
+        unsigned unit = spellerTake(g_spellerQueue);
+        if (!unit) return done;                          // emptying it below would lose a letter that comes right now
         if (unit == '\b' || unit == '\f') {
             unsigned erase = *reinterpret_cast<const unsigned*>(field[0] + kSpellerDeleteSlot);
             reinterpret_cast<SpellerDelete>(erase)(field, unit == '\f');
