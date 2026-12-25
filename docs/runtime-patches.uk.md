@@ -33,11 +33,29 @@ nbte::hmiThreadRemove(log);
 `nbte::scanMemory` — той самий обхід для власного пошуку: `visit.see(words, address)` отримує кожен шматок, `false`
 зупиняє.
 
+## Друк у текстове поле на екрані
+
+[nbte_speller.hpp](../nbte/c/nbte_speller.hpp) передає літери з клавіатури чи телефону в штатне поле набору HMI:
+
+```cpp
+nbte::spellerInstall(log);                  // once; false on other firmware
+nbte::spellerType("BMW 330d");              // any thread: UTF-8, '\b' deletes one character, '\f' all, '\n' is OK
+nbte::controllerWake();                     // the HMI thread sleeps in its event queue
+void idle(void*) { nbte::spellerRun(); }    // on the HMI thread: the idle function of controllerPatch
+nbte::spellerRemove(log);                   // in the plugin's unload
+```
+
+Літери йдуть через ту саму функцію, що й від ручки, тож `action` і `resultAction` плагіна приходять як завжди. На ходу
+HMI блокує свої поля, і заблоковане поле нічого не приймає й звідси. Не пишіть набране в лог. Перевірено в емуляторі
+на `<input>` плагіна: латиниця, кирилиця, стирання, OK. Поля телефону й навігації мають той самий клас, але потребують
+телефону чи карт, тож їх і набір номера ще треба спробувати в авто.
+
 ## Вихідні файли
 
 - [c/nbte_hmithread.hpp](../nbte/c/nbte_hmithread.hpp)
 - [c/nbte_firmware.hpp](../nbte/c/nbte_firmware.hpp)
 - [c/nbte_tilestate.hpp](../nbte/c/nbte_tilestate.hpp)
 - [c/nbte_hmiscan.hpp](../nbte/c/nbte_hmiscan.hpp)
+- [c/nbte_speller.hpp](../nbte/c/nbte_speller.hpp)
 
 [Документація SDK за темами](README.uk.md)

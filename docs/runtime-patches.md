@@ -31,11 +31,29 @@ the whole HMI.
 
 `nbte::scanMemory` is the same walk for your own search: `visit.see(words, address)` gets every chunk, `false` ends it.
 
+## Typing into the text field on screen
+
+[nbte_speller.hpp](../nbte/c/nbte_speller.hpp) gives letters from a keyboard or a phone to the speller of the HMI:
+
+```cpp
+nbte::spellerInstall(log);                  // once; false on other firmware
+nbte::spellerType("BMW 330d");              // any thread: UTF-8, '\b' deletes one character, '\f' all, '\n' is OK
+nbte::controllerWake();                     // the HMI thread sleeps in its event queue
+void idle(void*) { nbte::spellerRun(); }    // on the HMI thread: the idle function of controllerPatch
+nbte::spellerRemove(log);                   // in the plugin's unload
+```
+
+The letters go through the function the knob uses, so the plugin's `action` and `resultAction` arrive as usual. While
+the car moves the HMI locks its fields, and a locked field takes nothing from here either. Do not log what was typed.
+Checked in the emulator with an `<input>` of a plugin: Latin, Cyrillic, delete, OK. The fields of the telephone and
+the navigation use the same class but need a phone or map data, so they and the dial pad are still to be tried in a car.
+
 ## Source files
 
 - [c/nbte_hmithread.hpp](../nbte/c/nbte_hmithread.hpp)
 - [c/nbte_firmware.hpp](../nbte/c/nbte_firmware.hpp)
 - [c/nbte_tilestate.hpp](../nbte/c/nbte_tilestate.hpp)
 - [c/nbte_hmiscan.hpp](../nbte/c/nbte_hmiscan.hpp)
+- [c/nbte_speller.hpp](../nbte/c/nbte_speller.hpp)
 
 [SDK documentation by topic](README.md)
