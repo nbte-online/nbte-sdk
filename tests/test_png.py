@@ -68,6 +68,19 @@ class PngTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             png.decode(b"GIF89a" + bytes(40))
 
+    def test_the_size_is_read_without_unpacking(self):
+        self.assertEqual(png.size(png.encode(7, 3, bytes(63))), (7, 3))
+
+    def test_no_more_is_unpacked_than_the_header_says(self):
+        swollen = png.encode(40, 400, bytes(48000)).replace(struct.pack(">II", 40, 400), struct.pack(">II", 40, 4))
+        self.assertEqual(png.decode(swollen), (40, 4, "rgb", bytes(480)))
+
+    def test_damaged_data_is_a_value_error(self):
+        good = png.encode(40, 40, bytes(range(240)) * 20)
+        for data in (good[:60], good[:-30]):
+            with self.subTest(len(data)), self.assertRaises(ValueError):
+                png.decode(data)
+
 
 if __name__ == "__main__":
     unittest.main()

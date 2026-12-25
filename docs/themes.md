@@ -29,7 +29,10 @@ except the two backgrounds.
 
 ## Make one
 
-1. Copy `sdk/examples/themes/contour/`. Its `draw.py` draws every picture with the Python standard library; change the
+1. `nbte theme new FOLDER --name "Night Drive" --accent "#35E4E0"` makes a complete theme from one colour: `theme.json`
+   with the 16 colour names that matter, a drawn background, a card, a preview and `pictures.txt` with every role and
+   its size. Change the colours and put your own PNG files in place of the drawn ones.
+   Or copy `sdk/examples/themes/contour/`. Its `draw.py` draws every picture with the Python standard library; change the
    accents or the shapes, or put your own PNG files in place of its output.
 2. `nbte theme roles` prints the roles with their sizes. `nbte theme list REGISTRY.pbc` prints the colour names of a
    registry copied from your own head unit.
@@ -100,6 +103,11 @@ look back, all without a computer. It reads a flat form of the theme:
 ```bash
 cd sdk && python3 -m nbte.theme flat THEME_FOLDER --out OUT
 ```
+
+For other owners, pack it instead: `python3 -m nbte.theme pack THEME_FOLDER --out DIR` writes
+`Theme_<name>.nbtpkg`, a package without a program that App Installer and the computer's installer put next to the
+Themes app (0.3.0 or newer). The name has at most 19 characters and `version` is needed. A theme of a removed package
+leaves the list; if it is in use, it stays until you choose another look.
 
 Copy the files of `OUT` to `/var/opt/themes/packages/` on the head unit: a list for each variant, the previews, and all
 other pictures together in one tar (Deck installs at most 128 files of an app). `preview` in `theme.json` names the

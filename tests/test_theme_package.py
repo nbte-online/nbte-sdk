@@ -42,15 +42,26 @@ class ThemePackageTest(unittest.TestCase):
 
     def test_every_mistake_is_named(self):
         self.write("small.png", picture(10, 10, "rgb"))
+        self.write("solid.png", picture(63, 54, "rgb"))
         found = "\n".join(self.problems(
             colour={}, colours={"A": "orange"},
             pictures={"icon.media": "small.png", "icon.none": "media.png", "icon.speed": "../media.png",
-                      "icon.fuel": "absent.png"},
+                      "icon.fuel": "absent.png", "icon.connecteddrive": "solid.png"},
             variants={"red": {"pictures": {"icon.media": "absent.png"}}}))
         for part in ("unknown key 'colour'", "not a colour", "is 10x10, want 63x54", "no transparency",
                      "unknown role icon.none", "leads out", "absent.png", "variant red", 'no "name"'):
             self.assertIn(part, found)
         self.assertEqual(theme.main(["check", self.folder]), 1)
+
+    def test_names_that_would_break_a_line_are_refused(self):
+        text = "\n".join(self.problems(name="Amber", colours={"A\tB": "#FFFFFF"},
+                                       pictures={"icon.media": "a\tb.png"}))
+        self.assertIn("cannot be a colour name", text)
+        self.assertIn("only Latin letters", text)
+
+    def test_a_background_loses_the_transparency_a_browser_adds(self):
+        data = theme_package.stored("background.floor", picture(1440, 186))
+        self.assertEqual(png.decode(data)[2:], ("rgb", b"\xff\xb0\x00" * (1440 * 186)))
 
     def test_the_flat_form_has_one_file_per_variant(self):
         self.write("red.png", picture(63, 54))
