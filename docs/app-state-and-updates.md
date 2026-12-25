@@ -81,6 +81,13 @@ An app that brings internet or talks to the site (NetLink, App Installer):
   first; the rest follows only after the car reconnects with the new version.
 - A failed app stops the batch; the site shows what was installed and what was not.
 
+### An app that changed files outside its folder
+
+It takes the change back when it is removed: `before_remove=<program> [word]` in `nbtapp.ini` names a program of the
+app's folder, for example `before_remove=themes-qnx restore`. The App Installer (1.6.46 and newer) and the SSH installer
+run it before they remove the app and wait up to 180 seconds. It exits with 0 only when everything is back to stock;
+with any other code the app stays installed, so that the owner still has the tool that can repair the unit.
+
 ## 7. Releases
 
 - The site serves only released versions: `lab/nbt_release.py check --deploy` fails on anything else, and the
