@@ -106,7 +106,7 @@ cd sdk && python3 -m nbte.theme flat THEME_FOLDER --out OUT
 
 For other owners, pack it instead: `python3 -m nbte.theme pack THEME_FOLDER --out DIR` writes
 `Theme_<name>.nbtpkg`, a package without a program that App Installer and the computer's installer put next to the
-Themes app (0.3.0 or newer). The name has at most 19 characters and `version` is needed. A theme of a removed package
+Themes app (0.3.4 or newer). The name has at most 19 characters and `version` is needed. A theme of a removed package
 leaves the list; if it is in use, it stays until you choose another look.
 
 Copy the files of `OUT` to `/var/opt/themes/packages/` on the head unit: a list for each variant, the previews, and all
