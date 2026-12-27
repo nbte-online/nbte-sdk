@@ -55,9 +55,14 @@ class ArrowTest(unittest.TestCase):
                          ["left", "right", "slight_left", "slight_right", "uturn", "straight"])
 
     def test_other_types_go_by_the_exit_angle(self):
-        self.assertEqual([iap2.arrow_of(28, degrees) for degrees in (0, 30, -30, 90, -90, 170, -175)],
-                         ["straight", "slight_right", "slight_left", "right", "left", "uturn", "uturn"])
+        turns = {0: "straight", 30: "slight_right", -30: "slight_left", 90: "right", -90: "left", 130: "sharp_right",
+                 -130: "sharp_left", 170: "uturn", -175: "uturn"}
+        self.assertEqual({degrees: iap2.arrow_of(28, degrees) for degrees in turns}, turns)
         self.assertEqual(iap2.arrow_of(28), "straight")
+
+    def test_ramps_and_u_turns_follow_the_traffic_side(self):
+        self.assertEqual([iap2.arrow_of(8, None, left) for left in (False, True)], ["exit_right", "exit_left"])
+        self.assertEqual([iap2.arrow_of(4, None, left) for left in (False, True)], ["uturn", "uturn_right"])
 
     def test_every_arrow_exists_in_nav(self):
         arrows = set(iap2.ARROW_OF_TYPE.values()) | {iap2.arrow_of(28, d) for d in range(-180, 181, 5)}

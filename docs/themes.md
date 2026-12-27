@@ -59,23 +59,6 @@ More themes, with painted pictures, are in the Themes app: `apps/themes/looks/`.
 - `line.horizon` is the bright line of the horizon, 512x2 RGB. `line.horizon.soft`, `line.horizon.light` and
   `background.glow` are the rest of the stock light there. Black (or transparent) pictures hide them.
 
-### Lights that blink
-
-`blink` in `theme.json` names a second frame of some pictures, by the same roles:
-
-```json
-"pictures": {"background.sky": "sky.png"},
-"blink": {"background.sky": "sky-b.png"}
-```
-
-- The Themes app fades from one frame to the other and back, about 2 s for both, once the owner turns **Blinking
-  lights** on. Without it the first frame stays, so it must look right alone. The lights rest while the knob turns.
-- Both frames have the same size. Only the parts that differ are stored, at most 4 MB for a look: change the lights and
-  leave the rest of the picture exactly as it is.
-- The app finds a picture in the HMI by its size, so a role that shares its size with another one cannot blink;
-  `nbte theme check` says so.
-- `asset-tool theme` installs the first frame only.
-
 In the monorepo `tools/theme_previews.py` shoots the preview of every theme from the emulator's home screen.
 
 Use only pictures you drew or may redistribute. Stock BMW pictures do not belong in a theme.

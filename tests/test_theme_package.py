@@ -81,33 +81,6 @@ class ThemePackageTest(unittest.TestCase):
             self.assertEqual(archive.getnames(), ["media.png", "red.png"])
             self.assertEqual(archive.extractfile("red.png").read(), picture(63, 54))
 
-    def lit(self):
-        """The keys of a theme whose globe blinks and whose variant has another globe."""
-        dark, light = b"\x00\x00\x00\xff", b"\xff\xff\xff\xff"
-        self.write("a.png", png.encode(378, 360, dark * (378 * 360), "rgba"))
-        self.write("b.png", png.encode(378, 360, light + dark * (378 * 360 - 1), "rgba"))
-        role = "picture.connecteddrive"
-        return {"name": "Lights", "pictures": {role: "a.png"}, "blink": {role: "b.png"},
-                "variants": {"red": {"colours": {"A": "#FF0000"}}, "own": {"pictures": {role: "b.png"}}}}
-
-    def test_second_frames_are_packed_for_every_variant_that_has_them(self):
-        self.assertEqual(self.problems(**self.lit()), [])
-        out = os.path.join(self.folder, "out")
-        files = theme_package.write_flat(*theme_package.read(self.folder), out)
-        self.assertEqual([name for name in files if name.endswith(".blink")],
-                         ["lights--base.blink", "lights--red.blink"])
-        with open(os.path.join(out, "lights--red.theme"), encoding="utf-8") as handle:
-            self.assertIn("blink\tlights--red.blink\n", handle.read())
-        with open(os.path.join(out, "lights--own.theme"), encoding="utf-8") as handle:
-            self.assertNotIn("blink", handle.read())
-
-    def test_second_frames_that_cannot_blink_are_named(self):
-        role, good = "picture.connecteddrive", self.lit()
-        for blink, part in (({role: "a.png"}, "look the same"), ({"icon.media": "media.png"}, "size of another role"),
-                            ({"tile.card": "b.png"}, "no picture file"), ({"none": "b.png"}, "unknown role"),
-                            ({role: "#FFFFFF"}, "must be a file"), ({role: "media.png"}, "want 378x360")):
-            self.assertIn(part, "\n".join(self.problems(**dict(good, blink=blink))))
-
     def test_a_long_name_stays_installable(self):
         """The installer takes names of up to 31 characters; two long paths must still get two names."""
         names = [theme_package.flat_name({"name": "Merry Christmas"}, name)

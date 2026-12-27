@@ -10,6 +10,11 @@ def polygon_points(data):
     return [struct.unpack_from(">hh", data, 6 + 4 * i) for i in range(count)]
 
 
+def polygons(arrow, target):
+    """Points of every polygon of an arrow's messages."""
+    return [polygon_points(data) for _inst, fkt, data in nav.show_messages(arrow, "1", "m", target) if fkt == 0x21D]
+
+
 class SixWbTests(unittest.TestCase):
     def test_cluster_sequence_matches_car_tested_minimal_sequence(self):
         seq = [(fkt, data.hex()) for _inst, fkt, data in nav.show_messages("straight", "300", "m", "cluster")]
@@ -19,7 +24,7 @@ class SixWbTests(unittest.TestCase):
                                    (0x210, "001c00" + "m".encode("utf-16-be").hex() + "0000"),
                                    (0x204, "001701")])
         self.assertEqual(polygon_points(nav.show_messages("straight", "300", "m", "cluster")[3][2]),
-                         nav.ARROWS["straight"])
+                         list(nav.ARROWS["straight"][0][1]))
 
     def test_both_sends_cluster_then_hud(self):
         instances = [inst for inst, _fkt, _data in nav.show_messages("right", "150", "m", "both")]
@@ -27,8 +32,14 @@ class SixWbTests(unittest.TestCase):
 
     def test_hud_polygons_fit_the_plane(self):
         for arrow in nav.ARROWS:
-            for x, y in polygon_points(nav.show_messages(arrow, "1", "m", "hud")[3][2]):
+            for x, y in sum(polygons(arrow, "hud"), []):
                 self.assertTrue(0 <= x < 120 and 0 <= y < 72, (arrow, x, y))
+
+    def test_the_road_not_taken_is_grey_and_left_out_on_6wa(self):
+        for arrow, shapes in nav.ARROWS.items():
+            self.assertEqual(len(polygons(arrow, "cluster")), len(shapes), arrow)
+            self.assertEqual(len(polygons(arrow, "6wa")), sum(not context for context, _ in shapes), arrow)
+        self.assertTrue(any(context for context, _ in nav.ARROWS["keep_left"]))
 
     def test_comma_becomes_decimal_point(self):
         distance = nav.show_messages("straight", "1,5", "km", "cluster")[9][2]
@@ -74,7 +85,7 @@ class SixWaTests(unittest.TestCase):
 
     def test_polygons_inside_glyph_box(self):
         for arrow in nav.ARROWS:
-            for x, y in polygon_points(nav.show_messages(arrow, "1", "m", "6wa")[3][2]):
+            for x, y in sum(polygons(arrow, "6wa"), []):
                 self.assertTrue(20 <= x <= 120 and -10 <= y <= 90, (arrow, x, y))  # car-tested box
 
     def test_only_6wb_profiles_are_emulated(self):

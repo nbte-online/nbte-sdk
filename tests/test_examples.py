@@ -101,7 +101,7 @@ class HudExample(unittest.TestCase):
 
     def test_hudsend_messages(self):
         self.assertIn("Hud", [name for _, name in plugin_examples()])
-        source = source_of(os.path.join(EXAMPLES, "hud"))
+        source = re.sub(r'"\n\s*"', "", source_of(os.path.join(EXAMPLES, "hud")))      # a long string in two halves
         show, hide = source.split("char g_hide[]")
         for code, messages in ((show, nav.show_messages("right", "150", "m", "hud")),
                                (hide, nav.hide_messages("hud"))):
