@@ -51,5 +51,6 @@ ConnectedDrive (`insertAfterFocusID="7514" insertStateID="50"`, іконка з 
 - [c/bmw_pluginapp.hpp](../nbte/c/bmw_pluginapp.hpp)
 - [c/nbte_plugin.hpp](../nbte/c/nbte_plugin.hpp)
 - [c/nbte_apps.hpp](../nbte/c/nbte_apps.hpp)
+- [c/nbte_power.h](../nbte/c/nbte_power.h): [темп у фоні](background-load.uk.md)
 
 [Документація SDK за темами](README.uk.md)

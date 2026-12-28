@@ -12,6 +12,7 @@
 - [Themes: colours and pictures of the head unit](themes.md)
 - [Test on the host and in the emulator](emulator-and-tools.md)
 - [Coding standard](coding-standard.md)
+- [Keep the processor free: background pace and redraws](background-load.md)
 - [App state and updates](app-state-and-updates.md)
 - [Touchpad](touchpad.md)
 - [Draw your own UI: rendering routes and tools](rendering.md)

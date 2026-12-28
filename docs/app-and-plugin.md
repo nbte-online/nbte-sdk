@@ -52,5 +52,6 @@ the HMI.
 - [c/bmw_pluginapp.hpp](../nbte/c/bmw_pluginapp.hpp)
 - [c/nbte_plugin.hpp](../nbte/c/nbte_plugin.hpp)
 - [c/nbte_apps.hpp](../nbte/c/nbte_apps.hpp)
+- [c/nbte_power.h](../nbte/c/nbte_power.h): [background pace](background-load.md)
 
 [SDK documentation by topic](README.md)
