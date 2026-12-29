@@ -87,6 +87,8 @@ look back, all without a computer. It reads a flat form of the theme:
 cd sdk && python3 -m nbte.theme flat THEME_FOLDER --out OUT
 ```
 
+`--variant NAME` writes that variant alone, with only the pictures it uses.
+
 For other owners, pack it instead: `python3 -m nbte.theme pack THEME_FOLDER --out DIR` writes
 `Theme_<name>.nbtpkg`, a package without a program that App Installer and the computer's installer put next to the
 Themes app (0.3.4 or newer). The name has at most 19 characters and `version` is needed. A theme of a removed package

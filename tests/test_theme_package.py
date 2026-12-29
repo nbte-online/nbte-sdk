@@ -81,6 +81,25 @@ class ThemePackageTest(unittest.TestCase):
             self.assertEqual(archive.getnames(), ["media.png", "red.png"])
             self.assertEqual(archive.extractfile("red.png").read(), picture(63, 54))
 
+    def test_one_variant_alone_brings_only_its_own_pictures(self):
+        """An app may ship one variant; next to the whole theme the two archives must not replace each other."""
+        self.write("red.png", picture(63, 54))
+        self.write("blue.png", picture(63, 54))
+        self.assertEqual(self.problems(
+            name="Big Amber", colours={"A": "#FFB000"}, pictures={"icon.media": "media.png"},
+            variants={"red": {"pictures": {"icon.media": "red.png"}},
+                      "blue": {"pictures": {"icon.media": "blue.png"}}}), [])
+        out = os.path.join(self.folder, "out")
+        self.assertEqual(theme.main(["flat", self.folder, "--out", out, "--variant", "red"]), 0)
+        self.assertEqual(sorted(os.listdir(out)), ["big-amber--red-pictures.tar", "big-amber--red.theme"])
+        with tarfile.open(os.path.join(out, "big-amber--red-pictures.tar")) as archive:
+            self.assertEqual(archive.getnames(), ["red.png"])
+        with open(os.path.join(out, "big-amber--red.theme"), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertIn("title\tBig Amber red\n", text)
+        self.assertIn("pack\tbig-amber--red-pictures.tar\n", text)
+        self.assertEqual(theme.main(["flat", self.folder, "--out", out, "--variant", "green"]), 1)
+
     def test_a_long_name_stays_installable(self):
         """The installer takes names of up to 31 characters; two long paths must still get two names."""
         names = [theme_package.flat_name({"name": "Merry Christmas"}, name)

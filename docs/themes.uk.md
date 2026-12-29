@@ -82,6 +82,8 @@ python3 asset-tool/nbtevo_assets.py restore backups/<timestamp>
 cd sdk && python3 -m nbte.theme flat THEME_FOLDER --out OUT
 ```
 
+`--variant NAME` пише лише цей варіант і тільки ті картинки, які йому потрібні.
+
 Для інших власників тему пакують: `python3 -m nbte.theme pack THEME_FOLDER --out DIR` пише `Theme_<name>.nbtpkg`, пакет
 без програми, який App Installer та інсталятор на комп'ютері ставлять поруч із застосунком Themes (0.3.4 або новіший).
 Назва має щонайбільше 19 символів, `version` обов'язкова. Тема видаленого пакета зникає зі списку; якщо вона саме
