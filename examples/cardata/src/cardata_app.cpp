@@ -22,7 +22,7 @@ void refresh() {
     int mode = nbte_drive_read(kMaxAgeSeconds);
     if (mode == NBTE_DRIVE_NONE)
         snprintf(text, sizeof text, "Drive mode: --");
-    else if (mode >= NBTE_DRIVE_TRACTION && mode <= NBTE_DRIVE_ECO)
+    else if (mode >= NBTE_DRIVE_TRACTION && mode <= NBTE_DRIVE_COMFORT_PLUS)
         snprintf(text, sizeof text, "Drive mode: %s", nbte_drive_name(mode));
     else
         snprintf(text, sizeof text, "Drive mode: %d", mode);
