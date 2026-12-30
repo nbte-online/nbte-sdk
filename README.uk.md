@@ -92,6 +92,7 @@ NBTE_PLUGIN("Minimal", &start, 0)
   по SSH з бекапом, перевіркою sha256 і відкатом.
 - Репозиторії апок — Робочі приклади цих можливостей, по репозиторію на апку:
   [apps-menu](https://github.com/nbte-online/nbte-apps-menu), [deck](https://github.com/nbte-online/nbte-deck),
+  [enginemon](https://github.com/nbte-online/nbte-enginemon),
   [heroswap](https://github.com/nbte-online/nbte-heroswap), [hudtach](https://github.com/nbte-online/nbte-hudtach),
   [netlink](https://github.com/nbte-online/nbte-netlink), [playnav](https://github.com/nbte-online/nbte-playnav),
   [rcbridge](https://github.com/nbte-online/nbte-rcbridge), [rcdash](https://github.com/nbte-online/nbte-rcdash),

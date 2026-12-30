@@ -93,6 +93,7 @@ point and gives the log, handlers and timers. One example per feature (timer, ow
   SSH with backup, sha256 check and rollback.
 - App repositories — Working examples of these features, one repository per app:
   [apps-menu](https://github.com/nbte-online/nbte-apps-menu), [deck](https://github.com/nbte-online/nbte-deck),
+  [enginemon](https://github.com/nbte-online/nbte-enginemon),
   [heroswap](https://github.com/nbte-online/nbte-heroswap), [hudtach](https://github.com/nbte-online/nbte-hudtach),
   [netlink](https://github.com/nbte-online/nbte-netlink), [playnav](https://github.com/nbte-online/nbte-playnav),
   [rcbridge](https://github.com/nbte-online/nbte-rcbridge), [rcdash](https://github.com/nbte-online/nbte-rcdash),
